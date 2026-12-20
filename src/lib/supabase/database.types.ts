@@ -259,8 +259,17 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "is_workspace_member":
+            "bootstrap_existing_workspace":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
+"is_workspace_member":
 { Args: { "p_workspace_id": string }; Returns: boolean
+                           },
+"roll_overdue_tasks":
+{ Args: { "p_today": string,"p_workspace_id": string }; Returns: number
+                           },
+"set_today_top3":
+{ Args: { "p_day": string,"p_pin": boolean,"p_task_id": string }; Returns: string
                            }
           }
           Enums: {
