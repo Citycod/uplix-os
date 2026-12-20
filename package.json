@@ -1,0 +1,46 @@
+{
+  "name": "uplix-os",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src tests scripts next.config.ts playwright.config.ts vitest.config.ts eslint.config.mjs postcss.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "next build && node scripts/run-e2e.mjs",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@supabase/ssr": "latest",
+    "@supabase/supabase-js": "latest",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "geist": "^1.10.0",
+    "lucide-react": "^1.94.0",
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@tailwindcss/postcss": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "9.39.5",
+    "eslint-config-next": "latest",
+    "postcss": "latest",
+    "supabase": "latest",
+    "tailwindcss": "latest",
+    "typescript": "6.0.3",
+    "vitest": "latest"
+  }
+}

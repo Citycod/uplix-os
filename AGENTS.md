@@ -13,6 +13,8 @@ UPLIX OS is a private personal-growth operating system for one user first (caree
 ## Stack
 Next.js (App Router) + TypeScript (strict), Tailwind CSS, shadcn/ui, React Hook Form + Zod, Supabase (Postgres, Auth, Storage, RLS), Recharts, Vitest, Playwright, Vercel.
 
+Package manager: pnpm 12.23.0. Use the committed `pnpm-lock.yaml`.
+
 ## Layout
 ```
 src/app/                 routes only; thin
@@ -35,7 +37,7 @@ docs/                    PRD and milestone specs
 9. **Privacy:** records on private life areas or private habits, journal text, people notes and finance data are never cached offline (service worker caches the app shell only) and never sent to an AI by default.
 10. **TypeScript:** no `any`, no `@ts-ignore`. Prefer server components; use client components only for interaction.
 11. **UI:** every list has loading, empty and error states. Mobile first. Touch targets at least 44px. Visible labels on all inputs. Verb-first button text.
-12. **Tests:** each milestone ships with tests for its logic and RLS. Run `npm run lint`, `npm run typecheck`, `npm test` before saying you are done.
+12. **Tests:** each milestone ships with tests for its logic and RLS. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` before saying you are done.
 
 ## Workflow for a milestone
 1. Branch: `m<N>-<short-name>` from `main`.
@@ -52,3 +54,21 @@ docs/                    PRD and milestone specs
 - Any secret exposed to the client?
 - Are empty, loading and error states present?
 - Do tests actually fail when the behaviour is broken?
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

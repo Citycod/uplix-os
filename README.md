@@ -9,16 +9,29 @@ A private personal-growth operating system: goals, daily planning, habits, weekl
 ## Status
 | Milestone | Scope | State |
 | --- | --- | --- |
-| M0 | Foundation | not started |
+| M0 | Foundation | local shell complete; Vercel preview pending |
 | M1 | Identity and tenancy | migration drafted |
 | M2 | Goals and tasks | not started |
 | M3 | Today and planner | not started |
 
-## Local setup (after M0)
+## Local setup
 ```bash
-cp .env.example .env.local   # fill in Supabase values
-npm install
-npx supabase start           # local Postgres + Auth
-npx supabase db reset        # apply migrations
-npm run dev
+pnpm install
+pnpm dev
 ```
+
+Open `http://localhost:3000/app/today`. M0's placeholder shell does not require Supabase or an AI API key. For M1, copy `.env.example` to `.env.local` and fill in the Supabase values.
+
+The installed Supabase CLI generates `supabase/config.jsonc` rather than the `config.toml` named in the M0 spec. To work with the drafted M1 migration locally, start Docker, then run `pnpm exec supabase start` and `pnpm db:reset`.
+
+## Checks
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e
+```
+
+pnpm 12.23.0 is the project package manager. Install the Playwright browser once with `pnpm exec playwright install chromium` before running the end-to-end check.
