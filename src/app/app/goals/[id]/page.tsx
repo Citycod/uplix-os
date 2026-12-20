@@ -4,6 +4,7 @@ import { GoalForm } from "@/features/goals/components/goal-form";
 import { MilestoneForm, MilestoneStatusButton } from "@/features/goals/components/milestone-form";
 import { CompleteTaskButton, EditTaskForm, TaskForm } from "@/features/goals/components/task-form";
 import { getGoals, getGoalDetail } from "@/features/goals/queries";
+import { AddTaskAsWinButton } from "@/features/habits/components/win-form";
 
 export default async function GoalDetailPage({ params }: PageProps<"/app/goals/[id]">) {
   const { id } = await params;
@@ -31,7 +32,7 @@ export default async function GoalDetailPage({ params }: PageProps<"/app/goals/[
         <GoalForm areas={all.areas} parents={[{ id: goal.id, title: goal.title, period_type: goal.period_type }]} />
       </section>
       <section className="goal-detail-panel task-panel"><div className="section-heading"><div><p className="overline">ACTIONS</p><h2>Linked tasks</h2></div></div>
-        {tasks.length ? <ul className="task-list">{tasks.map((task) => <li className={task.status === "completed" ? "task-done" : ""} key={task.id}><CompleteTaskButton taskId={task.id} completed={task.status === "completed"} /><div><strong>{task.title}</strong>{task.due_date && <small>Due {task.due_date}</small>}<EditTaskForm task={task} goals={all.goals.map(({ id: goalId, title }) => ({ id: goalId, title }))} initialGoalIds={detail.allLinks.filter((link) => link.task_id === task.id).map((link) => link.goal_id)} /></div><span className="goal-period">{task.priority}</span></li>)}</ul> : <div className="inline-empty"><h3>No linked tasks</h3><p>Add the next action that moves this goal forward.</p></div>}
+        {tasks.length ? <ul className="task-list">{tasks.map((task) => <li className={task.status === "completed" ? "task-done" : ""} key={task.id}><CompleteTaskButton taskId={task.id} completed={task.status === "completed"} /><div><strong>{task.title}</strong>{task.due_date && <small>Due {task.due_date}</small>}<EditTaskForm task={task} goals={all.goals.map(({ id: goalId, title }) => ({ id: goalId, title }))} initialGoalIds={detail.allLinks.filter((link) => link.task_id === task.id).map((link) => link.goal_id)} />{task.status === "completed" && <AddTaskAsWinButton taskId={task.id} />}</div><span className="goal-period">{task.priority}</span></li>)}</ul> : <div className="inline-empty"><h3>No linked tasks</h3><p>Add the next action that moves this goal forward.</p></div>}
         <TaskForm goals={all.goals.map(({ id: goalId, title }) => ({ id: goalId, title }))} initialGoalId={goal.id} />
       </section>
     </div>
