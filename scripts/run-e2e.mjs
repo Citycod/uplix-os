@@ -23,7 +23,7 @@ async function waitForServer() {
 }
 
 async function runPlaywright() {
-  const runner = spawn(process.execPath, ["node_modules/playwright/cli.js", "test"], {
+  const runner = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test"], {
     stdio: "inherit",
     env: { ...process.env, E2E_BASE_URL: baseURL },
   });

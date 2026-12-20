@@ -13,6 +13,8 @@ UPLIX OS is a private personal-growth operating system for one user first (caree
 ## Stack
 Next.js (App Router) + TypeScript (strict), Tailwind CSS, shadcn/ui, React Hook Form + Zod, Supabase (Postgres, Auth, Storage, RLS), Recharts, Vitest, Playwright, Vercel.
 
+Package manager: pnpm 12.23.0. Use the committed `pnpm-lock.yaml`.
+
 ## Layout
 ```
 src/app/                 routes only; thin
@@ -35,7 +37,7 @@ docs/                    PRD and milestone specs
 9. **Privacy:** records on private life areas or private habits, journal text, people notes and finance data are never cached offline (service worker caches the app shell only) and never sent to an AI by default.
 10. **TypeScript:** no `any`, no `@ts-ignore`. Prefer server components; use client components only for interaction.
 11. **UI:** every list has loading, empty and error states. Mobile first. Touch targets at least 44px. Visible labels on all inputs. Verb-first button text.
-12. **Tests:** each milestone ships with tests for its logic and RLS. Run `npm run lint`, `npm run typecheck`, `npm test` before saying you are done.
+12. **Tests:** each milestone ships with tests for its logic and RLS. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` before saying you are done.
 
 ## Workflow for a milestone
 1. Branch: `m<N>-<short-name>` from `main`.

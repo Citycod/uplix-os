@@ -7,7 +7,7 @@
 - Next.js (App Router, TypeScript strict), Tailwind, shadcn/ui initialised
 - Folder layout from `AGENTS.md` (empty feature folders are fine)
 - Supabase client helpers in `src/lib/supabase/` (browser, server, middleware) using `@supabase/ssr`
-- `supabase/config.toml` via `npx supabase init`
+- Supabase local configuration via `pnpm exec supabase init` (the installed CLI generates `supabase/config.jsonc`)
 - Design tokens: dark-first with light mode, one accent colour, four fixed life-area colours (career blue, spiritual purple, finance green, social amber), Geist or Inter, 4/8px spacing
 - App shell: desktop sidebar, mobile bottom bar (Today, Goals, Add, Review, More). Routes exist as placeholder pages under `/app/*`
 - Scripts: `lint`, `typecheck`, `test` (Vitest), `test:e2e` (Playwright), `db:reset`, `db:test`
@@ -18,7 +18,7 @@
 Auth, database tables, any feature screen, PWA manifest (M1).
 
 ## Acceptance
-- [ ] `npm run lint && npm run typecheck && npm test` pass
+- [ ] `pnpm lint && pnpm typecheck && pnpm test` pass
 - [ ] App deploys to Vercel and shows the styled shell on phone and desktop
 - [ ] `.env.example` lists every variable; no secrets committed
 - [ ] CI is green on a test PR

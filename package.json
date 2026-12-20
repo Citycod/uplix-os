@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -34,12 +35,12 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "eslint": "latest",
+    "eslint": "9.39.5",
     "eslint-config-next": "latest",
     "postcss": "latest",
     "supabase": "latest",
     "tailwindcss": "latest",
-    "typescript": "latest",
+    "typescript": "6.0.3",
     "vitest": "latest"
   }
 }

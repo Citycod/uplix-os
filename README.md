@@ -16,22 +16,22 @@ A private personal-growth operating system: goals, daily planning, habits, weekl
 
 ## Local setup
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open `http://localhost:3000/app/today`. M0's placeholder shell does not require Supabase or an AI API key. For M1, copy `.env.example` to `.env.local` and fill in the Supabase values.
 
-The installed Supabase CLI generates `supabase/config.jsonc` rather than the `config.toml` named in the M0 spec. To work with the drafted M1 migration locally, start Docker, then run `npx supabase start` and `npm run db:reset`.
+The installed Supabase CLI generates `supabase/config.jsonc` rather than the `config.toml` named in the M0 spec. To work with the drafted M1 migration locally, start Docker, then run `pnpm exec supabase start` and `pnpm db:reset`.
 
 ## Checks
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e
 ```
 
-Install the Playwright browser once with `npx playwright install chromium` before running the end-to-end check. On Windows PowerShell with script execution disabled, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx`.
+pnpm 12.23.0 is the project package manager. Install the Playwright browser once with `pnpm exec playwright install chromium` before running the end-to-end check.
