@@ -1,11 +1,105 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
-  "public": {
+
+  "graphql_public": {
           Tables: {
-            "life_areas": {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "goal_milestones": {
+                  Row: {
+                    "completed_at": string | null,"created_at": string,"due_date": string | null,"goal_id": string,"id": string,"status": string,"title": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"created_at"?: string,"due_date"?: string | null,"goal_id": string,"id"?: string,"status"?: string,"title": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"created_at"?: string,"due_date"?: string | null,"goal_id"?: string,"id"?: string,"status"?: string,"title"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goal_milestones_workspace_id_goal_id_fkey"
+      columns: ["workspace_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_activity"
+      referencedColumns: ["workspace_id","goal_id"]
+    },{
+      foreignKeyName: "goal_milestones_workspace_id_goal_id_fkey"
+      columns: ["workspace_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_progress"
+      referencedColumns: ["workspace_id","goal_id"]
+    },{
+      foreignKeyName: "goal_milestones_workspace_id_goal_id_fkey"
+      columns: ["workspace_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"goals": {
+                  Row: {
+                    "created_at": string,"current_value": number,"due_date": string,"id": string,"life_area_id": string,"metric_type": string,"parent_goal_id": string | null,"period_type": string,"start_date": string,"status": string,"target_value": number | null,"title": string,"unit": string | null,"updated_at": string,"why": string | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"current_value"?: number,"due_date": string,"id"?: string,"life_area_id": string,"metric_type"?: string,"parent_goal_id"?: string | null,"period_type": string,"start_date": string,"status"?: string,"target_value"?: number | null,"title": string,"unit"?: string | null,"updated_at"?: string,"why"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"current_value"?: number,"due_date"?: string,"id"?: string,"life_area_id"?: string,"metric_type"?: string,"parent_goal_id"?: string | null,"period_type"?: string,"start_date"?: string,"status"?: string,"target_value"?: number | null,"title"?: string,"unit"?: string | null,"updated_at"?: string,"why"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goals_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "goals_workspace_id_life_area_id_fkey"
+      columns: ["workspace_id","life_area_id"]
+isOneToOne: false
+      referencedRelation: "life_areas"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "goals_workspace_id_parent_goal_id_fkey"
+      columns: ["workspace_id","parent_goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_activity"
+      referencedColumns: ["workspace_id","goal_id"]
+    },{
+      foreignKeyName: "goals_workspace_id_parent_goal_id_fkey"
+      columns: ["workspace_id","parent_goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_progress"
+      referencedColumns: ["workspace_id","goal_id"]
+    },{
+      foreignKeyName: "goals_workspace_id_parent_goal_id_fkey"
+      columns: ["workspace_id","parent_goal_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"life_areas": {
                   Row: {
                     "color": string,"created_at": string,"id": string,"is_private": boolean,"key": string,"name": string,"sort_order": number,"updated_at": string,"workspace_id": string
                   }
@@ -37,7 +131,65 @@ isOneToOne: false
                     "created_at"?: string,"full_name"?: string | null,"id"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
+                  ]
+                },"task_goal_links": {
+                  Row: {
+                    "created_at": string,"goal_id": string,"task_id": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"goal_id": string,"task_id": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"goal_id"?: string,"task_id"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_goal_links_workspace_id_goal_id_fkey"
+      columns: ["workspace_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_activity"
+      referencedColumns: ["workspace_id","goal_id"]
+    },{
+      foreignKeyName: "task_goal_links_workspace_id_goal_id_fkey"
+      columns: ["workspace_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_progress"
+      referencedColumns: ["workspace_id","goal_id"]
+    },{
+      foreignKeyName: "task_goal_links_workspace_id_goal_id_fkey"
+      columns: ["workspace_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "task_goal_links_workspace_id_task_id_fkey"
+      columns: ["workspace_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "completed_at": string | null,"created_at": string,"due_date": string | null,"estimate_min": number | null,"id": string,"is_top3_for": string | null,"notes": string | null,"priority": string,"roll_count": number,"status": string,"title": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"created_at"?: string,"due_date"?: string | null,"estimate_min"?: number | null,"id"?: string,"is_top3_for"?: string | null,"notes"?: string | null,"priority"?: string,"roll_count"?: number,"status"?: string,"title": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"created_at"?: string,"due_date"?: string | null,"estimate_min"?: number | null,"id"?: string,"is_top3_for"?: string | null,"notes"?: string | null,"priority"?: string,"roll_count"?: number,"status"?: string,"title"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"workspace_members": {
                   Row: {
@@ -71,12 +223,40 @@ isOneToOne: false
                     "created_at"?: string,"default_currency"?: string,"id"?: string,"name"?: string,"owner_id"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "goal_activity": {
+                  Row: {
+                    "goal_id": string,"last_activity_at": string | null,"neglected": boolean | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "goals_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"goal_progress": {
+                  Row: {
+                    "goal_id": string,"item_count": number,"progress_percent": number,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "goals_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "is_workspace_member":
@@ -198,9 +378,13 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
           Enums: {
-            
+
+          }
+        },"public": {
+          Enums: {
+
           }
         }
 } as const
