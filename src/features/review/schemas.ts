@@ -38,4 +38,6 @@ export type ReviewStats = {
   goals_moved: number;
   goals_neglected: number;
   wins_count: number;
+  people_contacted_in_rhythm: number;
+  people_overdue: number;
 };

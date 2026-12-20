@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "daily_entries": {
                   Row: {
@@ -177,6 +159,38 @@ isOneToOne: false
       referencedColumns: ["workspace_id","id"]
     }
                   ]
+                },"interactions": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"note": string | null,"occurred_at": string,"person_id": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"note"?: string | null,"occurred_at"?: string,"person_id": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"occurred_at"?: string,"person_id"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "interactions_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "interactions_workspace_id_person_id_fkey"
+      columns: ["workspace_id","person_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "interactions_workspace_id_person_id_fkey"
+      columns: ["workspace_id","person_id"]
+isOneToOne: false
+      referencedRelation: "people_due"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
                 },"life_areas": {
                   Row: {
                     "color": string,"created_at": string,"id": string,"is_private": boolean,"key": string,"name": string,"sort_order": number,"updated_at": string,"workspace_id": string
@@ -191,6 +205,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "life_areas_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"people": {
+                  Row: {
+                    "archived_at": string | null,"contact_rhythm_days": number | null,"created_at": string,"id": string,"last_contact_at": string | null,"name": string,"next_followup_at": string | null,"notes": string | null,"relationship_tag": string,"snoozed_until": string | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"contact_rhythm_days"?: number | null,"created_at"?: string,"id"?: string,"last_contact_at"?: string | null,"name": string,"next_followup_at"?: string | null,"notes"?: string | null,"relationship_tag"?: string,"snoozed_until"?: string | null,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"contact_rhythm_days"?: number | null,"created_at"?: string,"id"?: string,"last_contact_at"?: string | null,"name"?: string,"next_followup_at"?: string | null,"notes"?: string | null,"relationship_tag"?: string,"snoozed_until"?: string | null,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "people_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -452,6 +486,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"people_due": {
+                  Row: {
+                    "archived_at": string | null,"contact_rhythm_days": number | null,"created_at": string,"due_on": string | null,"id": string,"last_contact_at": string | null,"name": string,"next_followup_at": string | null,"notes": string | null,"relationship_tag": string,"snoozed_until": string | null,"today": string | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "people_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -479,6 +527,9 @@ isOneToOne: false
 "is_workspace_member":
 { Args: { "p_workspace_id": string }; Returns: boolean
                            },
+"log_interaction":
+{ Args: { "p_kind": string,"p_note"?: string,"p_occurred_at"?: string,"p_person_id": string }; Returns: string
+                           },
 "roll_overdue_tasks":
 { Args: { "p_today": string,"p_workspace_id": string }; Returns: number
                            },
@@ -493,7 +544,7 @@ isOneToOne: false
                            },
 "weekly_stats":
 { Args: { "p_week_start": string }; Returns: {
-              "goals_moved": number,"goals_neglected": number,"habit_done": number,"habit_target": number,"life_area_id": string,"tasks_completed": number,"tasks_open_overdue": number,"wins_count": number,"workspace_id": string
+              "goals_moved": number,"goals_neglected": number,"habit_done": number,"habit_target": number,"life_area_id": string,"people_contacted_in_rhythm": number,"people_overdue": number,"tasks_completed": number,"tasks_open_overdue": number,"wins_count": number,"workspace_id": string
             }[]
                            }
           }
@@ -612,11 +663,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-
-          }
-        },"public": {
+  "public": {
           Enums: {
 
           }

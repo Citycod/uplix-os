@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { saveWeeklyReview } from "../actions";
 import { weeklyReviewSchema, type ReviewPriorityInput, type ReviewStats } from "../schemas";
 
-type ReviewArea = { id: string; name: string; color: string; is_private: boolean; sort_order: number };
+type ReviewArea = { id: string; key: string; name: string; color: string; is_private: boolean; sort_order: number };
 type SavedReview = { went_well: string; avoided: string; change_next: string } | null;
 type SavedPriority = { id: string; life_area_id: string; title: string; sort_order: number; due_date: string | null; task_id: string | null };
 
@@ -64,7 +64,7 @@ export function ReviewWizard({ week, areas, stats, review, priorities }: {
         return <article className="review-stat-card" key={area.id} style={{ "--area-color": area.color } as React.CSSProperties}>
           <h3><span className="habit-area-dot" />{area.name}</h3>
           {area.is_private && <span className="review-private-note">Private to you</span>}
-          <dl><div><dt>Tasks done</dt><dd>{row?.tasks_completed ?? 0}</dd></div><div><dt>Open and overdue</dt><dd>{row?.tasks_open_overdue ?? 0}</dd></div><div><dt>Habits kept</dt><dd>{row?.habit_done ?? 0} / {row?.habit_target ?? 0}</dd></div><div><dt>Goals moved</dt><dd>{row?.goals_moved ?? 0}</dd></div><div><dt>Neglected goals</dt><dd>{row?.goals_neglected ?? 0}</dd></div><div><dt>Wins</dt><dd>{row?.wins_count ?? 0}</dd></div></dl>
+          <dl><div><dt>Tasks done</dt><dd>{row?.tasks_completed ?? 0}</dd></div><div><dt>Open and overdue</dt><dd>{row?.tasks_open_overdue ?? 0}</dd></div><div><dt>Habits kept</dt><dd>{row?.habit_done ?? 0} / {row?.habit_target ?? 0}</dd></div><div><dt>Goals moved</dt><dd>{row?.goals_moved ?? 0}</dd></div><div><dt>Neglected goals</dt><dd>{row?.goals_neglected ?? 0}</dd></div><div><dt>Wins</dt><dd>{row?.wins_count ?? 0}</dd></div>{area.key === "social" && <><div><dt>People contacted in rhythm</dt><dd>{row?.people_contacted_in_rhythm ?? 0}</dd></div><div><dt>People overdue</dt><dd>{row?.people_overdue ?? 0}</dd></div></>}</dl>
         </article>;
       })}</div>
       <button className="auth-submit review-next" type="button" onClick={() => setStep(2)}>Reflect on the week</button>

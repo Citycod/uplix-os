@@ -8,7 +8,7 @@ export const sections = {
   planner: { title: "Planner", description: "Your week and month plans will live here.", milestone: "M3" },
   habits: { title: "Habits", description: "Build the small promises that add up.", milestone: "M4" },
   wins: { title: "Wins", description: "Keep evidence of what you moved forward.", milestone: "M4" },
-  people: { title: "People", description: "Your connections will live here.", milestone: "M6" },
+  people: { title: "People", description: "Remember who matters and keep in touch.", milestone: "M6" },
   finance: { title: "Finance", description: "Your personal finances will live here.", milestone: "M7" },
   books: { title: "Books", description: "Your reading progress will live here.", milestone: "M8" },
   settings: { title: "Settings", description: "Your preferences will live here.", milestone: "M1" },
