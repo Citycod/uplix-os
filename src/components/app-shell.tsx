@@ -56,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="brand-mark" aria-hidden="true">U</span><strong>UPLIX</strong>
           </Link>
           <span className="topbar-label">Your growth, one day at a time.</span>
+          <Link href="/app/add" className="topbar-quick-add"><span aria-hidden="true">+</span> Add task</Link>
           <span className="topbar-badge">FOUNDATION</span>
         </header>
         <main id="main-content" className="main-content">{children}</main>

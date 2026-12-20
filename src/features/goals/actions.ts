@@ -6,6 +6,11 @@ import { completeTaskSchema, goalSchema, milestoneSchema, milestoneStatusSchema,
 
 type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 const invalid = (error: string): ActionResult => ({ ok: false, error });
+function refreshTaskViews() {
+  revalidatePath("/app/today");
+  revalidatePath("/app/planner");
+  revalidatePath("/app/add");
+}
 
 export async function createGoal(input: GoalInput): Promise<ActionResult> {
   const parsed = goalSchema.safeParse(input);
@@ -61,6 +66,7 @@ export async function createTask(input: TaskInput): Promise<ActionResult> {
     }
   }
   revalidatePath("/app/goals");
+  refreshTaskViews();
   for (const goalId of parsed.data.goalIds) revalidatePath(`/app/goals/${goalId}`);
   return { ok: true };
 }
@@ -83,6 +89,7 @@ export async function updateTask(input: UpdateTaskInput): Promise<ActionResult> 
     if (linkError) return invalid("Task details were saved, but its goal links could not be updated.");
   }
   revalidatePath("/app/goals");
+  refreshTaskViews();
   return { ok: true };
 }
 
@@ -93,5 +100,6 @@ export async function setTaskCompleted(input: { taskId: string; completed: boole
   const { error } = await client.from("tasks").update({ status: parsed.data.completed ? "completed" : "open", completed_at: parsed.data.completed ? new Date().toISOString() : null }).eq("workspace_id", workspace.id).eq("id", parsed.data.taskId);
   if (error) return invalid("Task could not be updated.");
   revalidatePath("/app/goals");
+  refreshTaskViews();
   return { ok: true };
 }
