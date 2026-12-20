@@ -2,6 +2,10 @@ import Link from "next/link";
 import { RolloverDecision, RolloverRunner, PinTaskButton, TaskDoneButton, TaskQuickAdd } from "@/features/planning/components/task-controls";
 import { isoWeekNumber } from "@/features/planning/date-logic";
 import { getTodayBoard } from "@/features/planning/queries";
+import { DailyReflection } from "@/features/habits/components/daily-reflection";
+import { HabitCheckButton } from "@/features/habits/components/habit-form";
+import { AddTaskAsWinButton } from "@/features/habits/components/win-form";
+import { getTodayHabitData, getTodayReflection } from "@/features/habits/queries";
 
 type TodayData = Awaited<ReturnType<typeof getTodayBoard>>;
 type TodayTask = TodayData["tasks"][number];
@@ -16,12 +20,15 @@ function TaskLine({ task, day, showPin = false }: { task: TodayTask; day: string
     </div></div>
     <span className={`priority-dot priority-${task.priority}`} aria-label={`${task.priority} priority`} />
     {showPin && task.status === "open" && <PinTaskButton taskId={task.id} day={day} pinned={task.is_top3_for === day} />}
+    {task.status === "completed" && <AddTaskAsWinButton taskId={task.id} />}
   </li>;
 }
 
 export default async function TodayPage() {
   let data: TodayData;
-  try { data = await getTodayBoard(); } catch {
+  let habitData: Awaited<ReturnType<typeof getTodayHabitData>>;
+  let reflection: Awaited<ReturnType<typeof getTodayReflection>>;
+  try { [data, habitData, reflection] = await Promise.all([getTodayBoard(), getTodayHabitData(), getTodayReflection()]); } catch {
     return <section className="list-state" role="alert"><h1>Today is unavailable</h1><p>Your workspace tasks could not be loaded. Check your connection and retry.</p></section>;
   }
   const date = new Date(`${data.today}T12:00:00`);
@@ -43,7 +50,11 @@ export default async function TodayPage() {
         <section className="today-section task-section"><div className="today-section-heading"><div><p className="overline">MAKE IT HAPPEN</p><h2>Tasks for today</h2></div><span className="section-count">{otherTasks.length} tasks</span></div>
           {otherTasks.length ? <ul className="today-task-list">{otherTasks.map((task) => <TaskLine key={task.id} task={task} day={data.today} showPin />)}</ul> : <div className="today-empty"><span aria-hidden="true">✓</span><div><strong>You’re clear for now</strong><p>Add your next action or pick a task from Goals.</p></div><Link href="/app/goals">Browse goals</Link></div>}
         </section>
-        <div className="today-later-grid"><section className="today-later-slot"><span className="later-icon">✳</span><div><p className="overline">NEXT MILESTONE</p><h2>Habits</h2><p>Habit check-ins arrive in M4.</p></div><span className="later-label">M4</span></section><section className="today-later-slot"><span className="later-icon">↗</span><div><p className="overline">STAY CONNECTED</p><h2>Follow-ups</h2><p>People reminders arrive in M6.</p></div><span className="later-label">M6</span></section></div>
+        <section className="today-section today-habits-section"><div className="today-section-heading"><div><p className="overline">KEEP YOUR PROMISES</p><h2>Habits today</h2><p>Small practices that make the bigger goals real.</p></div><Link className="today-section-link" href="/app/habits">Manage habits →</Link></div>
+          {habitData.habits.length ? <ul className="today-habit-list">{habitData.habits.map((habit) => <li className={habit.done ? "habit-today-row is-done" : "habit-today-row"} key={habit.id}><HabitCheckButton habitId={habit.id} day={habitData.today} done={habit.done} /><div><strong>{habit.name}</strong><span>{habit.streak.current_streak} day streak · {habit.streak.week_done}/{habit.streak.week_target} this week</span></div>{habit.is_private && <span className="habit-private-badge">Private</span>}</li>)}</ul> : <div className="today-empty"><span aria-hidden="true">✳</span><div><strong>No habits due today</strong><p>Set up a practice or enjoy the space.</p></div><Link href="/app/habits">Add a habit</Link></div>}
+        </section>
+        <DailyReflection day={reflection.today} entry={reflection.entry} availableByTime={reflection.availableByTime} />
+        <div className="today-later-grid"><section className="today-later-slot"><span className="later-icon">↗</span><div><p className="overline">STAY CONNECTED</p><h2>Follow-ups</h2><p>People reminders arrive in M6.</p></div><span className="later-label">M6</span></section></div>
       </main>
       <aside className="today-quick-add"><div><p className="overline">CLEAR YOUR HEAD</p><h2>Quick add</h2><p>Add the next action while it’s fresh.</p></div><TaskQuickAdd day={data.today} goals={data.goalOptions} /><Link className="quick-add-more" href="/app/add">Open quick add <span aria-hidden="true">→</span></Link></aside>
     </div>

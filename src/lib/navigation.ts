@@ -6,7 +6,8 @@ export const sections = {
   more: { title: "More", description: "Your tools and settings will live here.", milestone: "Later" },
   dashboard: { title: "Dashboard", description: "Your growth overview will live here.", milestone: "M5" },
   planner: { title: "Planner", description: "Your week and month plans will live here.", milestone: "M3" },
-  habits: { title: "Habits", description: "Your habits will live here.", milestone: "M4" },
+  habits: { title: "Habits", description: "Build the small promises that add up.", milestone: "M4" },
+  wins: { title: "Wins", description: "Keep evidence of what you moved forward.", milestone: "M4" },
   people: { title: "People", description: "Your connections will live here.", milestone: "M6" },
   finance: { title: "Finance", description: "Your personal finances will live here.", milestone: "M7" },
   books: { title: "Books", description: "Your reading progress will live here.", milestone: "M8" },
@@ -16,4 +17,4 @@ export const sections = {
 export type Section = keyof typeof sections;
 
 export const primaryNav: Section[] = ["today", "goals", "add", "review", "more"];
-export const secondaryNav: Section[] = ["dashboard", "planner", "habits", "people", "finance", "books", "settings"];
+export const secondaryNav: Section[] = ["dashboard", "planner", "habits", "wins", "people", "finance", "books", "settings"];

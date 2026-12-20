@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "goal_milestones": {
+            "daily_entries": {
+                  Row: {
+                    "carries_over": string,"created_at": string,"did": string,"entry_date": string,"id": string,"mood": number | null,"updated_at": string,"win": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "carries_over"?: string,"created_at"?: string,"did"?: string,"entry_date": string,"id"?: string,"mood"?: number | null,"updated_at"?: string,"win"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "carries_over"?: string,"created_at"?: string,"did"?: string,"entry_date"?: string,"id"?: string,"mood"?: number | null,"updated_at"?: string,"win"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "daily_entries_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"goal_milestones": {
                   Row: {
                     "completed_at": string | null,"created_at": string,"due_date": string | null,"goal_id": string,"id": string,"status": string,"title": string,"updated_at": string,"workspace_id": string
                   }
@@ -96,6 +116,64 @@ isOneToOne: false
       columns: ["workspace_id","parent_goal_id"]
 isOneToOne: false
       referencedRelation: "goals"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"habit_logs": {
+                  Row: {
+                    "created_at": string,"done": boolean,"habit_id": string,"id": string,"log_date": string,"note": string | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"done"?: boolean,"habit_id": string,"id"?: string,"log_date": string,"note"?: string | null,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"done"?: boolean,"habit_id"?: string,"id"?: string,"log_date"?: string,"note"?: string | null,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "habit_logs_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "habit_logs_workspace_id_habit_id_fkey"
+      columns: ["workspace_id","habit_id"]
+isOneToOne: false
+      referencedRelation: "habit_streaks"
+      referencedColumns: ["workspace_id","habit_id"]
+    },{
+      foreignKeyName: "habit_logs_workspace_id_habit_id_fkey"
+      columns: ["workspace_id","habit_id"]
+isOneToOne: false
+      referencedRelation: "habits"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"habits": {
+                  Row: {
+                    "active": boolean,"created_at": string,"id": string,"is_private": boolean,"life_area_id": string,"name": string,"schedule_type": string,"sort_order": number,"target_per_week": number | null,"updated_at": string,"weekdays": (number)[] | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"is_private"?: boolean,"life_area_id": string,"name": string,"schedule_type"?: string,"sort_order"?: number,"target_per_week"?: number | null,"updated_at"?: string,"weekdays"?: (number)[] | null,"workspace_id": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"is_private"?: boolean,"life_area_id"?: string,"name"?: string,"schedule_type"?: string,"sort_order"?: number,"target_per_week"?: number | null,"updated_at"?: string,"weekdays"?: (number)[] | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "habits_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "habits_workspace_id_life_area_id_fkey"
+      columns: ["workspace_id","life_area_id"]
+isOneToOne: false
+      referencedRelation: "life_areas"
       referencedColumns: ["workspace_id","id"]
     }
                   ]
@@ -191,6 +269,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"wins": {
+                  Row: {
+                    "achieved_on": string,"created_at": string,"id": string,"life_area_id": string | null,"source": string,"source_id": string | null,"title": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achieved_on": string,"created_at"?: string,"id"?: string,"life_area_id"?: string | null,"source"?: string,"source_id"?: string | null,"title": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "achieved_on"?: string,"created_at"?: string,"id"?: string,"life_area_id"?: string | null,"source"?: string,"source_id"?: string | null,"title"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wins_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wins_workspace_id_life_area_id_fkey"
+      columns: ["workspace_id","life_area_id"]
+isOneToOne: false
+      referencedRelation: "life_areas"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
                 },"workspace_members": {
                   Row: {
                     "created_at": string,"role": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -256,11 +360,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"habit_stats_public": {
+                  Row: {
+                    "habits_done": number,"habits_logged": number,"life_area_id": string,"log_date": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "habits_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "habits_workspace_id_life_area_id_fkey"
+      columns: ["workspace_id","life_area_id"]
+isOneToOne: false
+      referencedRelation: "life_areas"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"habit_streaks": {
+                  Row: {
+                    "current_streak": number | null,"habit_id": string,"longest_streak": number | null,"week_done": number | null,"week_target": number | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "habits_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
             "bootstrap_existing_workspace":
 { Args: { "p_user_id": string }; Returns: undefined
+                           },
+"habit_streaks_on":
+{ Args: { "p_today": string }; Returns: {
+              "current_streak": number,"habit_id": string,"longest_streak": number,"week_done": number,"week_target": number,"workspace_id": string
+            }[]
                            },
 "is_workspace_member":
 { Args: { "p_workspace_id": string }; Returns: boolean
@@ -270,6 +413,9 @@ isOneToOne: false
                            },
 "set_today_top3":
 { Args: { "p_day": string,"p_pin": boolean,"p_task_id": string }; Returns: string
+                           },
+"valid_weekdays":
+{ Args: { "p_days": (number)[] }; Returns: boolean
                            }
           }
           Enums: {

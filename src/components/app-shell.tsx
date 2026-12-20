@@ -11,6 +11,7 @@ const navSymbols: Record<Section, string> = {
   dashboard: "◈",
   planner: "▦",
   habits: "◇",
+  wins: "✦",
   people: "♧",
   finance: "◉",
   books: "▣",
