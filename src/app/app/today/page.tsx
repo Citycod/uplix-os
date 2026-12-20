@@ -6,6 +6,7 @@ import { DailyReflection } from "@/features/habits/components/daily-reflection";
 import { HabitCheckButton } from "@/features/habits/components/habit-form";
 import { AddTaskAsWinButton } from "@/features/habits/components/win-form";
 import { getTodayHabitData, getTodayReflection } from "@/features/habits/queries";
+import { getWeeklyReviewPrompt } from "@/features/review/queries";
 
 type TodayData = Awaited<ReturnType<typeof getTodayBoard>>;
 type TodayTask = TodayData["tasks"][number];
@@ -28,8 +29,9 @@ export default async function TodayPage() {
   let data: TodayData;
   let habitData: Awaited<ReturnType<typeof getTodayHabitData>>;
   let reflection: Awaited<ReturnType<typeof getTodayReflection>>;
-  try { [data, habitData, reflection] = await Promise.all([getTodayBoard(), getTodayHabitData(), getTodayReflection()]); } catch {
-    return <section className="list-state" role="alert"><h1>Today is unavailable</h1><p>Your workspace tasks could not be loaded. Check your connection and retry.</p></section>;
+  let reviewPrompt: Awaited<ReturnType<typeof getWeeklyReviewPrompt>>;
+  try { [data, habitData, reflection, reviewPrompt] = await Promise.all([getTodayBoard(), getTodayHabitData(), getTodayReflection(), getWeeklyReviewPrompt()]); } catch {
+    return <section className="list-state" role="alert"><h1>Today is unavailable</h1><p>Your workspace data could not be loaded. Check your connection and retry.</p></section>;
   }
   const date = new Date(`${data.today}T12:00:00`);
   const greeting = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: data.timezone }).format(date);
@@ -43,6 +45,7 @@ export default async function TodayPage() {
     <div className="today-heading"><div><p className="overline">YOUR DAILY LOOP</p><h1>Today<span className="accent-period">.</span></h1><p className="today-date">{greeting} <span>·</span> Week {isoWeekNumber(data.today)}</p></div><Link className="page-chip" href="/app/planner">OPEN PLANNER →</Link></div>
     <div className="today-layout">
       <main className="today-main">
+        {reviewPrompt && <Link className="today-review-prompt" href={`/app/review?week=${reviewPrompt.week}`}><span><strong>Make time for last week’s review</strong><small>Take a few minutes to notice what moved and choose what comes next.</small></span><b aria-hidden="true">→</b></Link>}
         <section className="today-section top-three-section"><div className="today-section-heading"><div><p className="overline">THE ESSENTIALS</p><h2>Top 3</h2><p>Choose the three things that matter most today.</p></div><span className="top-count">{data.topThree.length}<i>/3</i></span></div>
           {data.topThree.length ? <ol className="today-task-list top-task-list">{data.topThree.map((task) => <TaskLine key={task.id} task={task} day={data.today} showPin />)}</ol> : <div className="today-empty"><span aria-hidden="true">01</span><div><strong>Choose today’s focus</strong><p>Pin up to three open tasks from your list.</p></div></div>}
         </section>
