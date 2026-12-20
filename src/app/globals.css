@@ -118,6 +118,7 @@
 .social-stats > div { padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); }
 .social-stats dt { color: var(--muted-text); font-size: 10px; }
 .social-stats dd { margin: 4px 0 0; font-size: 23px; font-weight: 750; }
+.period-filter .secondary-button { min-height: 44px; }
 .people-loading { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(320px, 1.5fr); gap: 18px; }
 .people-loading div { min-height: 260px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-raised); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
