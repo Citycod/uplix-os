@@ -1,27 +1,29 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BookOpen, CalendarDays, CalendarRange, CircleDollarSign, ClipboardList, Leaf, LayoutDashboard, MoreHorizontal, Plus, Settings, Sparkles, Target, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { primaryNav, secondaryNav, sections, type Section } from "@/lib/navigation";
 
-const navSymbols: Record<Section, string> = {
-  today: "◫",
-  goals: "◎",
-  add: "+",
-  review: "▤",
-  more: "···",
-  dashboard: "◈",
-  planner: "▦",
-  habits: "◇",
-  wins: "✦",
-  people: "♧",
-  finance: "◉",
-  books: "▣",
-  settings: "⚙",
+const navIcons: Record<Section, LucideIcon> = {
+  today: CalendarDays,
+  goals: Target,
+  add: Plus,
+  review: ClipboardList,
+  more: MoreHorizontal,
+  dashboard: LayoutDashboard,
+  planner: CalendarRange,
+  habits: Leaf,
+  wins: Sparkles,
+  people: Users,
+  finance: CircleDollarSign,
+  books: BookOpen,
+  settings: Settings,
 };
-
 function NavLink({ section, mobile = false }: { section: Section; mobile?: boolean }) {
+  const Icon = navIcons[section];
   return (
     <Link className={mobile ? "mobile-nav-link" : "side-nav-link"} href={`/app/${section}`}>
-      <span className="nav-symbol" aria-hidden="true">{navSymbols[section]}</span>
+      <Icon className="nav-symbol" aria-hidden="true" />
       <span>{sections[section].title}</span>
     </Link>
   );
