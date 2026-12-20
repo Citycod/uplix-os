@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GoalForm } from "@/features/goals/components/goal-form";
+import { PeriodFilter } from "@/features/goals/components/period-filter";
 import { getGoals } from "@/features/goals/queries";
 
 const periods = ["year", "quarter", "month", "week"] as const;
@@ -35,6 +36,10 @@ function NeglectedGoals({ data }: { data: GoalData }) {
   return <section className="neglected-panel" aria-labelledby="neglected-heading"><div><p className="overline">NEEDS ATTENTION</p><h2 id="neglected-heading">Neglected for 14+ days</h2><p>Choose a next action or adjust the goal.</p></div><ul>{neglected.map((goal) => <li key={goal.id}><Link href={`/app/goals/${goal.id}`}>{goal.title}<span>Open goal →</span></Link></li>)}</ul></section>;
 }
 
+function GoalCreateContent({ data }: { data: GoalData }) {
+  return <><p className="overline">START WITH WHY</p><h2>Create a goal</h2><p className="muted-copy">Set the direction. You can add milestones and actions next.</p><GoalForm areas={data.areas} parents={data.goals.map(({ id, title, period_type }) => ({ id, title, period_type }))} /></>;
+}
+
 export default async function GoalsPage({ searchParams }: PageProps<"/app/goals">) {
   const query = await searchParams;
   const activePeriod = periods.find((period) => period === query.period);
@@ -43,9 +48,9 @@ export default async function GoalsPage({ searchParams }: PageProps<"/app/goals"
     return <section className="list-state" role="alert"><h1>Goals unavailable</h1><p>We could not load your goals. Refresh to try again.</p></section>;
   }
   return <div className="page-wrap goals-page">
-    <div className="page-heading"><div><p className="overline">BUILD YOUR YEAR</p><h1>Goals<span className="accent-period">.</span></h1><p className="page-subtitle">Give your ambitions a shape you can act on.</p></div><span className="page-chip">M2 · GOALS &amp; TASKS</span></div>
-    <div className="goals-layout"><aside className="goal-create-panel"><p className="overline">START WITH WHY</p><h2>Create a goal</h2><p className="muted-copy">Set the direction. You can add milestones and actions next.</p><GoalForm areas={data.areas} parents={data.goals.map(({ id, title, period_type }) => ({ id, title, period_type }))} /></aside>
-      <section className="goals-list"><div className="section-heading"><div><p className="overline">YOUR MAP</p><h2>Life areas</h2></div><form className="period-filter" action="/app/goals" method="get"><label htmlFor="period-filter">Show period</label><select id="period-filter" name="period" defaultValue={activePeriod ?? "all"}><option value="all">All periods</option>{periods.map((period) => <option key={period} value={period}>{period[0]?.toUpperCase()}{period.slice(1)}</option>)}</select><button className="secondary-button" type="submit">Apply filter</button></form></div><NeglectedGoals data={data} /><GoalGroups data={{ ...data, goals: activePeriod ? data.goals.filter((goal) => goal.period_type === activePeriod) : data.goals }} /></section>
+    <div className="page-heading"><div><p className="overline">BUILD YOUR YEAR</p><h1>Goals<span className="accent-period">.</span></h1><p className="page-subtitle">Give your ambitions a shape you can act on.</p></div></div>
+    <div className="goals-layout">{data.goals.length ? <details className="goal-create-panel goal-create-disclosure"><summary className="goal-create-summary">New goal</summary><div className="goal-create-content"><GoalCreateContent data={data} /></div></details> : <aside className="goal-create-panel"><GoalCreateContent data={data} /></aside>}
+      <section className="goals-list"><div className="section-heading"><div><p className="overline">YOUR MAP</p><h2>Life areas</h2></div><PeriodFilter periods={periods} selected={activePeriod ?? "all"} /></div><NeglectedGoals data={data} /><GoalGroups data={{ ...data, goals: activePeriod ? data.goals.filter((goal) => goal.period_type === activePeriod) : data.goals }} /></section>
     </div>
   </div>;
 }

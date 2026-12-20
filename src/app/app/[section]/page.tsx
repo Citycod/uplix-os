@@ -32,15 +32,15 @@ export default async function SectionPage({ params }: Props) {
           <h1>{item.title}<span className="accent-period">.</span></h1>
           <p className="page-subtitle">{item.description}</p>
         </div>
-        <span className="page-chip">COMING IN {item.milestone.toUpperCase()}</span>
+        <span className="page-chip">Coming soon</span>
       </div>
 
       <section className="welcome-panel" aria-labelledby="welcome-title">
         <div className="panel-glow" aria-hidden="true" />
         <div className="welcome-copy">
-          <span className="panel-kicker"><span className="status-dot" /> UPLIX OS · M1</span>
+          <span className="panel-kicker"><span className="status-dot" /> UPLIX OS</span>
           <h2 id="welcome-title">A little progress,<br /><em>every day.</em></h2>
-          <p>The foundation is in place. Your personal growth tools will arrive here, one milestone at a time.</p>
+          <p>Your personal growth tools will arrive here as they are ready.</p>
         </div>
         <div className="orbit-art" aria-hidden="true"><span className="orbit orbit-one" /><span className="orbit orbit-two" /><span className="orbit orbit-three" /><span className="orbit-core">U</span></div>
       </section>

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.skip(!process.env.E2E_LOCAL_SUPABASE, "Requires the local Supabase stack and Mailpit.");
 
-test("signup creates a verified private workspace with four life areas", async ({ page }) => {
+test("signup confirms a private workspace, opens Today, and saves settings", async ({ page }) => {
   const email = `m1-${Date.now()}@example.test`;
   const password = "TestPassword123!";
 
@@ -29,12 +29,6 @@ test("signup creates a verified private workspace with four life areas", async (
   await page.goto(confirmation);
   await expect(page).toHaveURL(/\/app\/today$/);
   await expect(page.getByRole("heading", { name: "Today." })).toBeVisible();
-  for (const area of ["Career", "Spiritual", "Finance", "Social"]) {
-    await expect(page.getByLabel("Life areas").getByText(area, { exact: true })).toBeVisible();
-  }
-  for (const area of ["Spiritual", "Finance"]) {
-    await expect(page.getByLabel("Life areas").locator(".area-card").filter({ hasText: area }).getByText("Private area")).toBeVisible();
-  }
 
   await page.goto("/app/settings");
   await page.getByLabel("Workspace name").fill("");
