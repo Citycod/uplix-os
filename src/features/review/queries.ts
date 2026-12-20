@@ -1,10 +1,16 @@
 import { addCalendarDays, dateInTimezone, weekStart } from "@/features/planning/date-logic";
 import { getCurrentWorkspace } from "@/features/identity/queries";
-import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import type { ReviewStats } from "./schemas";
 
 type SnapshotRow = ReviewStats;
+
+const reviewStatsSchema = z.object({
+  workspace_id: z.uuid().optional(), life_area_id: z.uuid(),
+  tasks_completed: z.number(), tasks_open_overdue: z.number(), habit_done: z.number(), habit_target: z.number(),
+  goals_moved: z.number(), goals_neglected: z.number(), wins_count: z.number(),
+  people_contacted_in_rhythm: z.number().default(0), people_overdue: z.number().default(0),
+});
 
 const dashboardSnapshotSchema = z.object({
   today: z.iso.date(), week_start: z.iso.date(), review_week: z.iso.date(), review_needed: z.boolean(),
@@ -17,15 +23,10 @@ const dashboardSnapshotSchema = z.object({
 
 function asSnapshot(value: unknown): SnapshotRow[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is SnapshotRow => typeof item === "object" && item !== null
-    && "life_area_id" in item && typeof item.life_area_id === "string"
-    && "tasks_completed" in item && typeof item.tasks_completed === "number"
-    && "tasks_open_overdue" in item && typeof item.tasks_open_overdue === "number"
-    && "habit_done" in item && typeof item.habit_done === "number"
-    && "habit_target" in item && typeof item.habit_target === "number"
-    && "goals_moved" in item && typeof item.goals_moved === "number"
-    && "goals_neglected" in item && typeof item.goals_neglected === "number"
-    && "wins_count" in item && typeof item.wins_count === "number");
+  return value.flatMap((item): SnapshotRow[] => {
+    const parsed = reviewStatsSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
 }
 
 export async function getReviewPageData(selectedWeek?: string) {
@@ -37,7 +38,7 @@ export async function getReviewPageData(selectedWeek?: string) {
   const week = selectedIsMonday ? selectedWeek : addCalendarDays(currentWeek, -7);
   const from = addCalendarDays(weekStart(today), -35);
   const [{ data: areas, error: areasError }, { data: stats, error: statsError }, { data: review, error: reviewError }, { data: reviews, error: reviewsError }] = await Promise.all([
-    client.from("life_areas").select("id,name,color,is_private,sort_order").eq("workspace_id", workspace.id).order("sort_order"),
+    client.from("life_areas").select("id,key,name,color,is_private,sort_order").eq("workspace_id", workspace.id).order("sort_order"),
     client.rpc("weekly_stats", { p_week_start: week }),
     client.from("weekly_reviews").select("id,week_start,stats_snapshot,went_well,avoided,change_next,completed_at").eq("workspace_id", workspace.id).eq("week_start", week).maybeSingle(),
     client.from("weekly_reviews").select("id,week_start,stats_snapshot,completed_at").eq("workspace_id", workspace.id).gte("week_start", from).order("week_start", { ascending: false }),
@@ -53,6 +54,7 @@ export async function getReviewPageData(selectedWeek?: string) {
     today, currentWeek, week, areas: areas ?? [], stats: (areas ?? []).map((area) => statsByArea.get(area.id) ?? {
       workspace_id: workspace.id, life_area_id: area.id, tasks_completed: 0, tasks_open_overdue: 0,
       habit_done: 0, habit_target: 0, goals_moved: 0, goals_neglected: 0, wins_count: 0,
+      people_contacted_in_rhythm: 0, people_overdue: 0,
     }),
     review: review ? { ...review, stats_snapshot: asSnapshot(review.stats_snapshot) } : null,
     priorities: priorities ?? [],
@@ -61,12 +63,18 @@ export async function getReviewPageData(selectedWeek?: string) {
 }
 
 export async function getDashboardData() {
-  const client = await createClient();
+  const { client, workspace } = await getCurrentWorkspace();
   const { data, error } = await client.rpc("dashboard_overview");
   if (error) throw new Error("Dashboard data could not be loaded.");
   const snapshot = dashboardSnapshotSchema.safeParse(data);
   if (!snapshot.success) throw new Error("Dashboard data had an unexpected shape.");
   const result = snapshot.data;
+  const [{ data: weeklyStats, error: weeklyStatsError }, { data: socialArea, error: socialAreaError }] = await Promise.all([
+    client.rpc("weekly_stats", { p_week_start: result.week_start }),
+    client.from("life_areas").select("id").eq("workspace_id", workspace.id).eq("key", "social").maybeSingle(),
+  ]);
+  if (weeklyStatsError || socialAreaError) throw new Error("Dashboard Social stats could not be loaded.");
+  const socialStats = weeklyStats?.find((row) => row.life_area_id === socialArea?.id);
   const areaById = new Map(result.areas.map((area) => [area.id, { id: area.id, name: area.name, color: area.color }]));
   const habits = result.habits.map((habit) => ({ ...habit,
     streak: { current_streak: habit.current_streak, longest_streak: habit.longest_streak, week_done: habit.week_done, week_target: habit.week_target },
@@ -80,6 +88,8 @@ export async function getDashboardData() {
     areas: result.areas.map((area) => ({ ...area, balance: area.balance_percent })),
     neglectedGoals: result.neglected_goals.map((goal) => ({ ...goal, area: { id: goal.life_area_id, name: goal.area_name, color: goal.area_color } })),
     habits, habitRate: habitsTarget > 0 ? Math.round((habitsDone / habitsTarget) * 100) : null,
+    peopleContactedInRhythm: socialStats?.people_contacted_in_rhythm ?? 0,
+    peopleOverdue: socialStats?.people_overdue ?? 0,
     goals: allGoals.slice(0, 5),
     wins: result.wins.map((win) => ({ ...win, area: win.life_area_id && win.area_name && win.area_color ? { id: win.life_area_id, name: win.area_name, color: win.area_color } : null })),
   };
