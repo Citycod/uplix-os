@@ -1,0 +1,105 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentWorkspace } from "./queries";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+  settingsSchema,
+  signUpSchema,
+  type ForgotPasswordInput,
+  type LoginInput,
+  type ResetPasswordInput,
+  type SettingsInput,
+  type SignUpInput,
+} from "./schemas";
+
+type ActionResult = { ok: true } | { ok: false; error: string };
+
+function invalid(error: string): ActionResult {
+  return { ok: false, error };
+}
+
+function callbackUrl(next?: string) {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const url = new URL("/auth/callback", base);
+  if (next) url.searchParams.set("next", next);
+  return url.toString();
+}
+
+export async function signUp(input: SignUpInput): Promise<ActionResult> {
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Check your details.");
+
+  const client = await createClient();
+  const { error } = await client.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: { full_name: parsed.data.fullName },
+      emailRedirectTo: callbackUrl(),
+    },
+  });
+  return error ? invalid(error.message) : { ok: true };
+}
+
+export async function signIn(input: LoginInput): Promise<ActionResult> {
+  const parsed = loginSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Check your details.");
+  const client = await createClient();
+  const { error } = await client.auth.signInWithPassword(parsed.data);
+  return error ? invalid(error.message) : { ok: true };
+}
+
+export async function requestPasswordReset(input: ForgotPasswordInput): Promise<ActionResult> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Enter a valid email address.");
+  const client = await createClient();
+  const { error } = await client.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: callbackUrl("/reset-password"),
+  });
+  return error ? invalid(error.message) : { ok: true };
+}
+
+export async function setNewPassword(input: ResetPasswordInput): Promise<ActionResult> {
+  const parsed = resetPasswordSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Choose a valid password.");
+  const client = await createClient();
+  const { data: { user }, error: userError } = await client.auth.getUser();
+  if (userError || !user) return invalid("This reset link has expired. Request a new one.");
+  const { error } = await client.auth.updateUser({ password: parsed.data.password });
+  return error ? invalid(error.message) : { ok: true };
+}
+
+export async function updateWorkspaceSettings(input: SettingsInput): Promise<ActionResult> {
+  const parsed = settingsSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Check your settings.");
+
+  let current: Awaited<ReturnType<typeof getCurrentWorkspace>>;
+  try {
+    current = await getCurrentWorkspace();
+  } catch {
+    return invalid("Sign in again before changing settings.");
+  }
+  const { client, workspace } = current;
+  const { error } = await client
+    .from("workspaces")
+    .update({
+      name: parsed.data.name,
+      timezone: parsed.data.timezone,
+      default_currency: parsed.data.currency,
+    })
+    .eq("id", workspace.id);
+  if (error) return invalid("Settings could not be saved. Try again.");
+  revalidatePath("/app/settings");
+  return { ok: true };
+}
+
+export async function signOut() {
+  const client = await createClient();
+  await client.auth.signOut();
+  redirect("/login");
+}
