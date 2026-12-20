@@ -27,8 +27,8 @@ export default async function DashboardPage() {
       <section className="dashboard-panel"><div className="section-heading"><div><p className="overline">REMEMBER THE GOOD</p><h2>Recent wins</h2></div><Link href="/app/wins">All wins →</Link></div>
         {data.wins.length ? <ul className="dashboard-win-list">{data.wins.map((win) => <li key={win.id}><span aria-hidden="true">✦</span><div><strong>{win.title}</strong><small>{win.area?.name ?? "Personal"} · {win.achieved_on}</small></div></li>)}</ul> : <div className="dashboard-empty">Your wins will appear here as you record them.</div>}
       </section>
-      <section className="dashboard-slot"><span className="later-label">M7</span><div><p className="overline">LATER MILESTONE</p><h2>Money</h2><p>Personal finance summary arrives in M7.</p></div></section>
-      <section className="dashboard-slot"><span className="later-label">M8</span><div><p className="overline">LATER MILESTONE</p><h2>Reading</h2><p>Book progress and sessions arrive in M8.</p></div></section>
+      <section className="dashboard-slot"><div><p className="overline">Coming soon</p><h2>Money</h2><p>Personal finance tools will be available soon.</p></div></section>
+      <section className="dashboard-slot"><div><p className="overline">Coming soon</p><h2>Reading</h2><p>Reading tools will be available soon.</p></div></section>
     </div>
   </div>;
 }
