@@ -1,6 +1,6 @@
 -- pgTAP: tenant isolation for M1. Run with: npx supabase test db
 begin;
-select plan(9);
+select plan(14);
 
 -- Two users; the signup trigger creates their workspaces and life areas.
 insert into auth.users (id, email)
@@ -38,6 +38,16 @@ select set_config('request.jwt.claims',
 select is((select count(*)::int from public.workspaces), 1,
   'A sees exactly one workspace');
 
+select is(
+  (select count(*)::int from public.profiles
+    where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
+  0, 'A cannot read B''s profile');
+
+select is(
+  (select count(*)::int from public.workspace_members
+    where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
+  0, 'A cannot read B''s membership');
+
 select is((select count(*)::int from public.life_areas), 4,
   'A sees only their own 4 life areas');
 
@@ -50,12 +60,28 @@ select throws_ok(
     values ((select b_workspace from ids), 'custom', 'Intruder')$$,
   '42501', null, 'A cannot insert into B''s workspace');
 
-select is(
-  (with u as (
-     update public.life_areas set name = 'Hacked'
-      where id = (select b_area from ids) returning 1)
-   select count(*)::int from u),
-  0, 'A cannot update B''s life area');
+select results_eq(
+  $$update public.life_areas set name = 'Hacked'
+      where id = (select b_area from ids) returning 1$$,
+  $$select 1 where false$$,
+  'A cannot update B''s life area');
+
+select results_eq(
+  $$update public.workspaces set name = 'Hacked'
+      where id = (select b_workspace from ids) returning 1$$,
+  $$select 1 where false$$,
+  'A cannot update B''s workspace');
+
+select results_eq(
+  $$delete from public.life_areas
+      where id = (select b_area from ids) returning 1$$,
+  $$select 1 where false$$,
+  'A cannot delete B''s life area');
+
+select throws_ok(
+  $$insert into public.workspace_members (workspace_id, user_id, role)
+    values ((select b_workspace from ids), 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'owner')$$,
+  '42501', null, 'A cannot join B''s workspace directly');
 
 select throws_ok(
   $$insert into public.workspaces (name, owner_id)

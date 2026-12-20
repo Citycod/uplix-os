@@ -1,0 +1,26 @@
+import { getCurrentWorkspace } from "@/features/identity/queries";
+import { SettingsForm } from "@/features/identity/components/settings-form";
+import { signOut } from "@/features/identity/actions";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const { workspace, user } = await getCurrentWorkspace();
+  return (
+    <div className="page-wrap settings-page">
+      <p className="overline">YOUR WORKSPACE</p>
+      <h1>Settings<span className="accent-period">.</span></h1>
+      <p className="page-subtitle">Manage the basics for your personal workspace.</p>
+      <section className="settings-panel" aria-labelledby="preferences-title">
+        <h2 id="preferences-title">Preferences</h2>
+        <SettingsForm initial={{ name: workspace.name, timezone: workspace.timezone, currency: workspace.default_currency.trim() }} />
+      </section>
+      <section className="settings-panel" aria-labelledby="account-title">
+        <h2 id="account-title">Account</h2>
+        <p className="settings-email">Signed in as {user.email}</p>
+        <form action={signOut}><button className="secondary-button" type="submit">Sign out</button></form>
+      </section>
+    </div>
+  );
+}

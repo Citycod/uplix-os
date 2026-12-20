@@ -1,12 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig } from "./config";
+import type { Database } from "./database.types";
 
 export function createMiddlewareClient(request: NextRequest) {
   const { url, key } = getSupabasePublicConfig();
   let response = NextResponse.next({ request });
 
-  const client = createServerClient(url, key, {
+  const client = createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
