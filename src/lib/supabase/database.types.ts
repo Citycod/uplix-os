@@ -269,6 +269,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"weekly_review_priorities": {
+                  Row: {
+                    "created_at": string,"due_date": string | null,"id": string,"life_area_id": string,"review_id": string,"sort_order": number,"task_id": string | null,"title": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"due_date"?: string | null,"id"?: string,"life_area_id": string,"review_id": string,"sort_order"?: number,"task_id"?: string | null,"title": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"due_date"?: string | null,"id"?: string,"life_area_id"?: string,"review_id"?: string,"sort_order"?: number,"task_id"?: string | null,"title"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weekly_review_priorities_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "weekly_review_priorities_workspace_id_life_area_id_fkey"
+      columns: ["workspace_id","life_area_id"]
+isOneToOne: false
+      referencedRelation: "life_areas"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "weekly_review_priorities_workspace_id_review_id_fkey"
+      columns: ["workspace_id","review_id"]
+isOneToOne: false
+      referencedRelation: "weekly_reviews"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "weekly_review_priorities_workspace_id_task_id_fkey"
+      columns: ["workspace_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"weekly_reviews": {
+                  Row: {
+                    "avoided": string,"change_next": string,"completed_at": string,"created_at": string,"id": string,"stats_snapshot": NonNullable<Json>,"updated_at": string,"week_start": string,"went_well": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avoided"?: string,"change_next"?: string,"completed_at"?: string,"created_at"?: string,"id"?: string,"stats_snapshot"?: NonNullable<Json>,"updated_at"?: string,"week_start": string,"went_well"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "avoided"?: string,"change_next"?: string,"completed_at"?: string,"created_at"?: string,"id"?: string,"stats_snapshot"?: NonNullable<Json>,"updated_at"?: string,"week_start"?: string,"went_well"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weekly_reviews_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"wins": {
                   Row: {
                     "achieved_on": string,"created_at": string,"id": string,"life_area_id": string | null,"source": string,"source_id": string | null,"title": string,"updated_at": string,"workspace_id": string
@@ -397,8 +455,21 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "bootstrap_existing_workspace":
+            "balance_scores":
+{ Args: { "p_week_start": string }; Returns: {
+              "balance_percent": number,"effort": number,"life_area_id": string,"workspace_id": string
+            }[]
+                           },
+"bootstrap_existing_workspace":
 { Args: { "p_user_id": string }; Returns: undefined
+                           },
+"create_weekly_priority_tasks":
+{ Args: { "p_review_id": string }; Returns: number
+                           },
+"dashboard_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           } |
+{ Args: { "p_week_start": string }; Returns: Json
                            },
 "habit_streaks_on":
 { Args: { "p_today": string }; Returns: {
@@ -411,11 +482,19 @@ isOneToOne: false
 "roll_overdue_tasks":
 { Args: { "p_today": string,"p_workspace_id": string }; Returns: number
                            },
+"save_weekly_review":
+{ Args: { "p_avoided": string,"p_change_next": string,"p_week_start": string,"p_went_well": string }; Returns: string
+                           },
 "set_today_top3":
 { Args: { "p_day": string,"p_pin": boolean,"p_task_id": string }; Returns: string
                            },
 "valid_weekdays":
 { Args: { "p_days": (number)[] }; Returns: boolean
+                           },
+"weekly_stats":
+{ Args: { "p_week_start": string }; Returns: {
+              "goals_moved": number,"goals_neglected": number,"habit_done": number,"habit_target": number,"life_area_id": string,"tasks_completed": number,"tasks_open_overdue": number,"wins_count": number,"workspace_id": string
+            }[]
                            }
           }
           Enums: {

@@ -7,19 +7,12 @@ export async function getCurrentWorkspace() {
 
   const { data: membership, error: membershipError } = await client
     .from("workspace_members")
-    .select("workspace_id")
+    .select("workspace_id, workspace:workspaces!workspace_members_workspace_id_fkey(id, name, timezone, default_currency)")
     .eq("user_id", user.id)
     .single();
-  if (membershipError || !membership) throw new Error("Your workspace could not be loaded.");
+  if (membershipError || !membership?.workspace) throw new Error("Your workspace could not be loaded.");
 
-  const { data: workspace, error: workspaceError } = await client
-    .from("workspaces")
-    .select("id, name, timezone, default_currency")
-    .eq("id", membership.workspace_id)
-    .single();
-  if (workspaceError || !workspace) throw new Error("Your workspace could not be loaded.");
-
-  return { client, user, workspace };
+  return { client, user, workspace: membership.workspace };
 }
 
 export async function getCurrentLifeAreas() {
