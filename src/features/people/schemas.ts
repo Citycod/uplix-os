@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const relationshipTags = ["mentor", "friend", "peer", "client", "family", "fellowship", "other"] as const;
+export const relationshipTags = ["partner", "mentor", "friend", "peer", "client", "family", "fellowship", "other"] as const;
 export const relationshipTagSchema = z.enum(relationshipTags);
 
 export const personSchema = z.object({
