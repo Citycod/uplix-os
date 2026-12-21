@@ -1,6 +1,7 @@
 import { addCalendarDays, dateInTimezone, weekStart } from "@/features/planning/date-logic";
 import { getCurrentWorkspace } from "@/features/identity/queries";
 import { getFinanceWeeklyStats } from "@/features/finance/queries";
+import { getDashboardReadingData } from "@/features/books/queries";
 import { z } from "zod";
 import type { ReviewStats } from "./schemas";
 
@@ -11,6 +12,7 @@ const reviewStatsSchema = z.object({
   tasks_completed: z.number(), tasks_open_overdue: z.number(), habit_done: z.number(), habit_target: z.number(),
   goals_moved: z.number(), goals_neglected: z.number(), wins_count: z.number(),
   people_contacted_in_rhythm: z.number().default(0), people_overdue: z.number().default(0),
+  pages_read: z.number().default(0), books_finished: z.number().default(0),
 });
 
 const dashboardSnapshotSchema = z.object({
@@ -39,13 +41,14 @@ export async function getReviewPageData(selectedWeek?: string) {
   const week = selectedIsMonday ? selectedWeek : addCalendarDays(currentWeek, -7);
   const from = addCalendarDays(weekStart(today), -35);
   const finance = getFinanceWeeklyStats(week,addCalendarDays(week,7));
-  const [{ data: areas, error: areasError }, { data: stats, error: statsError }, { data: review, error: reviewError }, { data: reviews, error: reviewsError }] = await Promise.all([
+  const [{ data: areas, error: areasError }, { data: stats, error: statsError }, { data: review, error: reviewError }, { data: reviews, error: reviewsError }, {data:reading,error:readingError}] = await Promise.all([
     client.from("life_areas").select("id,key,name,color,is_private,sort_order").eq("workspace_id", workspace.id).order("sort_order"),
     client.rpc("weekly_stats", { p_week_start: week }),
     client.from("weekly_reviews").select("id,week_start,stats_snapshot,went_well,avoided,change_next,completed_at").eq("workspace_id", workspace.id).eq("week_start", week).maybeSingle(),
     client.from("weekly_reviews").select("id,week_start,stats_snapshot,completed_at").eq("workspace_id", workspace.id).gte("week_start", from).order("week_start", { ascending: false }),
+    client.rpc("weekly_book_reflections",{p_week_start:week}),
   ]);
-  if (areasError || statsError || reviewError || reviewsError) throw new Error("Weekly review data could not be loaded.");
+  if (areasError || statsError || reviewError || reviewsError || readingError) throw new Error("Weekly review data could not be loaded.");
   const { data: priorities, error: prioritiesError } = review
     ? await client.from("weekly_review_priorities").select("id,life_area_id,title,sort_order,due_date,task_id").eq("workspace_id", workspace.id).eq("review_id", review.id).order("life_area_id").order("sort_order")
     : { data: [], error: null };
@@ -58,10 +61,12 @@ export async function getReviewPageData(selectedWeek?: string) {
       workspace_id: workspace.id, life_area_id: area.id, tasks_completed: 0, tasks_open_overdue: 0,
       habit_done: 0, habit_target: 0, goals_moved: 0, goals_neglected: 0, wins_count: 0,
       people_contacted_in_rhythm: 0, people_overdue: 0,
+      pages_read: 0, books_finished: 0,
     }),
     review: review ? { ...review, stats_snapshot: asSnapshot(review.stats_snapshot) } : null,
     priorities: priorities ?? [],
     pastReviews: (reviews ?? []).map((item) => ({ ...item, stats_snapshot: asSnapshot(item.stats_snapshot) })),
+    readingReflections:(reading ?? []).map((item) => ({...item,area:(areas ?? []).find((area) => area.id === item.life_area_id) ?? null})),
     finance:financeStats,
   };
 }
@@ -74,11 +79,12 @@ export async function getDashboardData() {
   if (!snapshot.success) throw new Error("Dashboard data had an unexpected shape.");
   const result = snapshot.data;
   const [{ data: weeklyStats, error: weeklyStatsError }, { data: socialArea, error: socialAreaError },
-    {data:monthlyRows,error:monthlySummaryError},{data:savingsGoals,error:savingsGoalsError}] = await Promise.all([
+    {data:monthlyRows,error:monthlySummaryError},{data:savingsGoals,error:savingsGoalsError},reading] = await Promise.all([
     client.rpc("weekly_stats", { p_week_start: result.week_start }),
     client.from("life_areas").select("id").eq("workspace_id", workspace.id).eq("key", "social").maybeSingle(),
     client.rpc("monthly_summary",{}),
     client.from("savings_goals_progress").select("id,name,target_minor,currency_code,linked_account_id,balance_minor").eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(1),
+    getDashboardReadingData(),
   ]);
   if (weeklyStatsError || socialAreaError || monthlySummaryError || savingsGoalsError) throw new Error("Dashboard stats could not be loaded.");
   const socialStats = weeklyStats?.find((row) => row.life_area_id === socialArea?.id);
@@ -107,6 +113,7 @@ export async function getDashboardData() {
     habits, habitRate: habitsTarget > 0 ? Math.round((habitsDone / habitsTarget) * 100) : null,
     peopleContactedInRhythm: socialStats?.people_contacted_in_rhythm ?? 0,
     peopleOverdue: socialStats?.people_overdue ?? 0,
+    reading,
     money:{
       currencyCode:workspace.default_currency,
       incomeMinor:String(monthlySummary?.income_minor ?? "0"),

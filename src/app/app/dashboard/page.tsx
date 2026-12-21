@@ -32,7 +32,10 @@ export default async function DashboardPage() {
         <dl className="dashboard-money-stats"><div><dt>Income</dt><dd>{formatMinor(data.money.incomeMinor,data.money.currencyCode)}</dd></div><div><dt>Spent</dt><dd>{formatMinor(data.money.expenseMinor,data.money.currencyCode)}</dd></div></dl>
         {data.money.savingsGoal ? <div className="dashboard-money-saving"><div><span>{data.money.savingsGoal.name}</span><strong>{formatMinor(data.money.savingsGoal.balanceMinor,data.money.savingsGoal.currencyCode)} / {formatMinor(data.money.savingsGoal.targetMinor,data.money.savingsGoal.currencyCode)}</strong></div><div className="finance-progress" role="progressbar" aria-label={`${data.money.savingsGoal.name} savings progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={data.money.savingsGoal.progressPercent}><span style={{width:`${data.money.savingsGoal.progressPercent}%`}} /></div></div> : <p className="dashboard-empty">Add a savings goal in Finance to see progress here.</p>}
       </section>
-      <section className="dashboard-slot"><div><p className="overline">Coming soon</p><h2>Reading</h2><p>Reading tools will be available soon.</p></div></section>
+      <section className="dashboard-panel dashboard-reading-panel"><div className="section-heading"><div><p className="overline">READ WITH INTENTION</p><h2>Reading</h2></div><Link href="/app/books">Open Books →</Link></div>
+        {data.reading.currentBook ? <div className="dashboard-reading-current"><strong>{data.reading.currentBook.title}</strong><span>{data.reading.currentBook.pagesThisWeek} pages read this week</span><Link href={`/app/books/${data.reading.currentBook.id}`}>Continue reading</Link></div> : <div className="dashboard-empty">No public book in progress right now.</div>}
+        {data.reading.privateCount > 0 && <p className="dashboard-reading-private">{data.reading.privateCount} private {data.reading.privateCount === 1 ? "book" : "books"} in progress. Open Books to view them.</p>}
+      </section>
     </div>
   </div>;
 }
