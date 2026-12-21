@@ -1,5 +1,6 @@
 import { addCalendarDays, dateInTimezone, weekStart } from "@/features/planning/date-logic";
 import { getCurrentWorkspace } from "@/features/identity/queries";
+import { getFinanceWeeklyStats } from "@/features/finance/queries";
 import { z } from "zod";
 import type { ReviewStats } from "./schemas";
 
@@ -37,6 +38,7 @@ export async function getReviewPageData(selectedWeek?: string) {
     && new Date(`${selectedWeek}T00:00:00.000Z`).getUTCDay() === 1 && selectedWeek <= currentWeek;
   const week = selectedIsMonday ? selectedWeek : addCalendarDays(currentWeek, -7);
   const from = addCalendarDays(weekStart(today), -35);
+  const finance = getFinanceWeeklyStats(week,addCalendarDays(week,7));
   const [{ data: areas, error: areasError }, { data: stats, error: statsError }, { data: review, error: reviewError }, { data: reviews, error: reviewsError }] = await Promise.all([
     client.from("life_areas").select("id,key,name,color,is_private,sort_order").eq("workspace_id", workspace.id).order("sort_order"),
     client.rpc("weekly_stats", { p_week_start: week }),
@@ -50,6 +52,7 @@ export async function getReviewPageData(selectedWeek?: string) {
   if (prioritiesError) throw new Error("Review priorities could not be loaded.");
   const shownStats: ReviewStats[] = review ? asSnapshot(review.stats_snapshot) : stats ?? [];
   const statsByArea = new Map(shownStats.map((row) => [row.life_area_id, row]));
+  const financeStats = await finance;
   return {
     today, currentWeek, week, areas: areas ?? [], stats: (areas ?? []).map((area) => statsByArea.get(area.id) ?? {
       workspace_id: workspace.id, life_area_id: area.id, tasks_completed: 0, tasks_open_overdue: 0,
@@ -59,6 +62,7 @@ export async function getReviewPageData(selectedWeek?: string) {
     review: review ? { ...review, stats_snapshot: asSnapshot(review.stats_snapshot) } : null,
     priorities: priorities ?? [],
     pastReviews: (reviews ?? []).map((item) => ({ ...item, stats_snapshot: asSnapshot(item.stats_snapshot) })),
+    finance:financeStats,
   };
 }
 
@@ -69,12 +73,25 @@ export async function getDashboardData() {
   const snapshot = dashboardSnapshotSchema.safeParse(data);
   if (!snapshot.success) throw new Error("Dashboard data had an unexpected shape.");
   const result = snapshot.data;
-  const [{ data: weeklyStats, error: weeklyStatsError }, { data: socialArea, error: socialAreaError }] = await Promise.all([
+  const [{ data: weeklyStats, error: weeklyStatsError }, { data: socialArea, error: socialAreaError },
+    {data:monthlyRows,error:monthlySummaryError},{data:savingsGoals,error:savingsGoalsError}] = await Promise.all([
     client.rpc("weekly_stats", { p_week_start: result.week_start }),
     client.from("life_areas").select("id").eq("workspace_id", workspace.id).eq("key", "social").maybeSingle(),
+    client.rpc("monthly_summary",{}),
+    client.from("savings_goals_progress").select("id,name,target_minor,currency_code,linked_account_id,balance_minor").eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(1),
   ]);
-  if (weeklyStatsError || socialAreaError) throw new Error("Dashboard Social stats could not be loaded.");
+  if (weeklyStatsError || socialAreaError || monthlySummaryError || savingsGoalsError) throw new Error("Dashboard stats could not be loaded.");
   const socialStats = weeklyStats?.find((row) => row.life_area_id === socialArea?.id);
+  const savingsGoalRow = savingsGoals?.[0];
+  const savingsGoal = savingsGoalRow?.id && savingsGoalRow.name && savingsGoalRow.target_minor !== null
+    && savingsGoalRow.currency_code
+    ? {...savingsGoalRow,id:savingsGoalRow.id,name:savingsGoalRow.name,
+        target_minor:savingsGoalRow.target_minor,currency_code:savingsGoalRow.currency_code}
+    : null;
+  const monthlySummary = monthlyRows?.find((row) => row.workspace_id === workspace.id);
+  const linkedBalance = savingsGoal?.balance_minor ?? "0";
+  const savingTarget = savingsGoal ? BigInt(String(savingsGoal.target_minor)) : BigInt("0");
+  const savingBalance = BigInt(String(linkedBalance));
   const areaById = new Map(result.areas.map((area) => [area.id, { id: area.id, name: area.name, color: area.color }]));
   const habits = result.habits.map((habit) => ({ ...habit,
     streak: { current_streak: habit.current_streak, longest_streak: habit.longest_streak, week_done: habit.week_done, week_target: habit.week_target },
@@ -90,6 +107,18 @@ export async function getDashboardData() {
     habits, habitRate: habitsTarget > 0 ? Math.round((habitsDone / habitsTarget) * 100) : null,
     peopleContactedInRhythm: socialStats?.people_contacted_in_rhythm ?? 0,
     peopleOverdue: socialStats?.people_overdue ?? 0,
+    money:{
+      currencyCode:workspace.default_currency,
+      incomeMinor:String(monthlySummary?.income_minor ?? "0"),
+      expenseMinor:String(monthlySummary?.expense_minor ?? "0"),
+      savingsGoal:savingsGoal ? {
+        name:savingsGoal.name,currencyCode:savingsGoal.currency_code,balanceMinor:String(linkedBalance),targetMinor:String(savingsGoal.target_minor),
+        progressPercent:savingTarget > BigInt("0")
+          ? Number(((savingBalance > savingTarget ? savingTarget : savingBalance) < BigInt("0")
+            ? BigInt("0") : (savingBalance > savingTarget ? savingTarget : savingBalance))*BigInt("100")/savingTarget)
+          : 0,
+      } : null,
+    },
     goals: allGoals.slice(0, 5),
     wins: result.wins.map((win) => ({ ...win, area: win.life_area_id && win.area_name && win.area_color ? { id: win.life_area_id, name: win.area_name, color: win.area_color } : null })),
   };

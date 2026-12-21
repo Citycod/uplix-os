@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ReviewWizard } from "@/features/review/components/review-wizard";
 import { getReviewPageData } from "@/features/review/queries";
+import { formatMinor } from "@/lib/money";
 
 export default async function ReviewPage({ searchParams }: PageProps<"/app/review">) {
   const params = await searchParams;
@@ -13,6 +14,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/app/revie
   return <div className="page-wrap review-page">
     <div className="page-heading"><div><p className="overline">A QUIETER LOOK BACK</p><h1>Weekly review<span className="accent-period">.</span></h1><p className="page-subtitle">Notice what happened, then choose what deserves your attention.</p></div><span className="page-chip">WEEK OF {data.week}</span></div>
     <ReviewWizard week={data.week} areas={data.areas} stats={data.stats} review={data.review} priorities={data.priorities} />
+    <section className="review-history-panel review-finance-panel"><div className="section-heading"><div><p className="overline">FINANCE AREA</p><h2>Money moved this week</h2></div><Link href="/app/finance">Open finance →</Link></div>
+      <dl className="dashboard-money-stats"><div><dt>Income · {data.finance.transactions} transactions</dt><dd>{formatMinor(data.finance.incomeMinor,data.finance.currencyCode)}</dd></div><div><dt>Expenses</dt><dd>{formatMinor(data.finance.expenseMinor,data.finance.currencyCode)}</dd></div><div><dt>Net</dt><dd>{formatMinor(data.finance.netMinor,data.finance.currencyCode)}</dd></div></dl>
+      <p className="muted-copy">Aggregate totals only. Notes and transaction details stay in Finance.</p>
+    </section>
     {data.pastReviews.length > 0 && <section className="review-history-panel"><div className="section-heading"><div><p className="overline">LOOK BACK A LITTLE FURTHER</p><h2>Recent reviews</h2></div><span className="section-count">{data.pastReviews.length} saved</span></div>
       <ol className="review-history-list">{data.pastReviews.map((item) => {
         const ranked = item.stats_snapshot.map((row) => ({ area: areaById.get(row.life_area_id), effort: row.tasks_completed + row.habit_done })).filter((row) => row.area).sort((a, b) => b.effort - a.effort);

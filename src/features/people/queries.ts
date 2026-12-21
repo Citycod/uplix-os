@@ -45,6 +45,8 @@ export async function getTodayPeopleData() {
     .select("id,name,relationship_tag,last_contact_at,contact_rhythm_days,next_followup_at,due_on")
     .eq("workspace_id", workspace.id).order("due_on").order("name").limit(6);
   if (error) throw new Error("Today’s follow-ups could not be loaded.");
-  const people = data ?? [];
+  const people = (data ?? []).filter((person): person is typeof person & {
+    id: string; name: string; relationship_tag: string;
+  } => person.id !== null && person.name !== null && person.relationship_tag !== null);
   return { people: people.slice(0, 5), hasMore: people.length > 5, today: dateInTimezone(new Date(), workspace.timezone), timezone: workspace.timezone };
 }
