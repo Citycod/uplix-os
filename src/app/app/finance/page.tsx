@@ -70,6 +70,12 @@ export default async function FinancePage({searchParams}: PageProps<"/app/financ
   const notice = noticeKey ? notices[noticeKey] : undefined;
   const selectedCurrency = data.defaultCurrency;
   const categoriesSummary = categoryRows(data.summary.categoryBreakdown);
+  const balancesByCurrency = data.accounts.reduce((totals,account) => {
+    const balance = BigInt(String(account.balance_minor ?? "0"));
+    totals.set(account.currency_code,(totals.get(account.currency_code) ?? BigInt("0"))+balance);
+    return totals;
+  },new Map<string,bigint>());
+  const accountBalanceSummary = [...balancesByCurrency.entries()].sort(([left],[right]) => left.localeCompare(right));
 
   return <div className="page-wrap finance-page">
     <div className="page-heading"><div><p className="overline">MAKE MONEY VISIBLE</p><h1>Finance<span className="accent-period">.</span></h1><p className="page-subtitle">Track what came in, what went out, and what you are setting aside.</p></div></div>
@@ -81,8 +87,14 @@ export default async function FinancePage({searchParams}: PageProps<"/app/financ
         <article><span>Expenses</span><strong>{formatMinor(data.summary.expenseMinor,selectedCurrency)}</strong></article>
         <article><span>Net</span><strong>{formatMinor(data.summary.netMinor,selectedCurrency)}</strong></article>
         <article><span>Savings rate</span><strong>{data.summary.savingsRate === null ? "—" : `${(data.summary.savingsRate*100).toFixed(1)}%`}</strong></article>
+        <article className="finance-account-balance-summary"><span>Account balances</span>
+          {accountBalanceSummary.length ? <ul>{accountBalanceSummary.map(([currency,balance]) =>
+            <li key={currency}><small>{currency}</small><strong>{formatMinor(balance,currency)}</strong></li>)}</ul>
+            : <strong>No accounts yet</strong>}
+          <small>Across {data.accounts.length} tracked {data.accounts.length === 1 ? "account" : "accounts"}</small>
+        </article>
       </div>
-      <p className="finance-summary-note">Monthly totals use your workspace currency, {selectedCurrency}. Transactions in other currencies remain visible in their account balances and transaction list.</p>
+      <p className="finance-summary-note">Income, expenses and net show activity in {selectedCurrency} for this month. Account balances include each account’s opening balance and transactions, grouped by currency.</p>
       <div className="finance-breakdown"><h3>Category breakdown</h3>{categoriesSummary.length ? <ul>{categoriesSummary.map((row) => <li key={`${row.kind}:${row.name}`}><span>{row.name} · {row.kind}</span><strong>{formatMinor(row.amount,selectedCurrency)}</strong></li>)}</ul> : <p className="muted-copy">No income or expense categories have activity this month.</p>}</div>
     </section>
 
