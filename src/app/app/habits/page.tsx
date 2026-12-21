@@ -1,4 +1,4 @@
-import { HabitForm } from "@/features/habits/components/habit-form";
+import { HabitForm, RestoreHabitButton } from "@/features/habits/components/habit-form";
 import { getHabitsPageData } from "@/features/habits/queries";
 
 export default async function HabitsPage() {
@@ -30,7 +30,7 @@ export default async function HabitsPage() {
             <details className="habit-edit"><summary>Edit habit</summary><HabitForm areas={data.areas} habit={{ id: habit.id, active: habit.active, ...input }} /></details>
           </article>;
         })}</div> : <div className="list-state"><h2>No habits yet</h2><p>Add one small practice to make consistency visible.</p></div>}
-        {archivedHabits.length > 0 && <details className="archived-habits"><summary>Archived habits ({archivedHabits.length})</summary><ul>{archivedHabits.map((habit) => <li key={habit.id}>{habit.name} <span>History kept · {habit.streak.longest_streak} longest streak</span></li>)}</ul></details>}
+        {archivedHabits.length > 0 && <details className="archived-habits"><summary>Archived habits ({archivedHabits.length})</summary><ul>{archivedHabits.map((habit) => <li key={habit.id}>{habit.name} <span>History kept · {habit.streak.longest_streak} longest streak</span><RestoreHabitButton habitId={habit.id} habitName={habit.name} /></li>)}</ul></details>}
       </section>
     </div>
   </div>;

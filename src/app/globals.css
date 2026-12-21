@@ -255,6 +255,12 @@
 .settings-page h1 { margin: 0; font-size: clamp(42px, 6vw, 64px); line-height: 1.05; letter-spacing: -.06em; }
 .settings-panel { max-width: 600px; margin-top: 32px; padding: 25px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
 .settings-panel h2 { margin: 0 0 22px; font-size: 20px; letter-spacing: -.03em; }
+.settings-danger-panel { border-color: color-mix(in srgb, #a95757 40%, var(--border)); }
+.settings-danger-panel > p, .settings-delete-form > p { color: var(--muted-text); line-height: 1.55; }
+.settings-delete-form { display: grid; gap: 10px; }
+.settings-delete-form label { color: var(--muted-text); font-size: 12px; }
+.settings-delete-form input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); font: inherit; }
+.settings-delete-form .danger-button { justify-self: start; min-height: 44px; }
 .settings-submit { justify-self: start; min-width: 150px; }
 .settings-email { margin: 0 0 15px; color: var(--muted-text); font-size: 14px; overflow-wrap: anywhere; }
 .secondary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 15px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); color: var(--foreground); font: inherit; font-size: 13px; cursor: pointer; }

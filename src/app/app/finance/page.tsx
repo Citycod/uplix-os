@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   archiveFinanceAccount, archiveFinanceCategory, createFinanceAccount, createFinanceCategory,
+  deleteFinanceAccount, restoreFinanceAccount, restoreFinanceCategory,
   deleteFinanceTransaction, saveFinanceTransaction, saveSavingsGoal,
 } from "@/features/finance/actions";
 import { getFinancePageData } from "@/features/finance/queries";
@@ -51,7 +52,13 @@ const notices: Record<string,string> = {
   "transaction-updated":"Transaction updated.",
   "transaction-deleted":"Transaction deleted.",
   "account-archived":"Account archived.",
+  "account-restored":"Account restored.",
+  "account-deleted":"Account deleted.",
+  "account-delete-mismatch":"The account name did not match. Nothing was deleted.",
+  "account-has-history":"This account has transactions or savings goals linked to it. Archive it to preserve that history.",
+  "invalid-account-delete":"Enter the account name to confirm deletion.",
   "category-archived":"Category archived.",
+  "category-restored":"Category restored.",
   "savings-saved":"Savings goal saved.",
 };
 
@@ -125,7 +132,8 @@ export default async function FinancePage({searchParams}: PageProps<"/app/financ
         {data.accounts.length ? <ul className="finance-account-list">{data.accounts.map((account) => <li key={account.id} className={account.archived_at ? "is-archived" : ""}>
           <div><strong>{account.name}</strong><span>{account.type} · {account.archived_at ? "Archived" : "Active"}</span></div>
           <b>{formatMinor(String(account.balance_minor),account.currency_code)}</b>
-          {!account.archived_at && <form action={archiveFinanceAccount}><input type="hidden" name="id" value={account.id} /><input type="hidden" name="month" value={data.month} /><button className="text-button" type="submit" aria-label={`Archive ${account.name}`}>Archive</button></form>}
+          {account.archived_at ? <form action={restoreFinanceAccount}><input type="hidden" name="id" value={account.id} /><input type="hidden" name="month" value={data.month} /><button className="text-button" type="submit" aria-label={`Restore ${account.name}`}>Restore</button></form> : <form action={archiveFinanceAccount}><input type="hidden" name="id" value={account.id} /><input type="hidden" name="month" value={data.month} /><button className="text-button" type="submit" aria-label={`Archive ${account.name}`}>Archive</button></form>}
+          <details className="finance-disclosure"><summary>Delete</summary><form className="finance-delete-form" action={deleteFinanceAccount}><input type="hidden" name="id" value={account.id} /><input type="hidden" name="month" value={data.month} /><p>Delete this account only if it has no transactions or savings goals. Type <strong>{account.name}</strong> to confirm.</p><label htmlFor={`delete-account-${account.id}`}>Account name</label><input id={`delete-account-${account.id}`} name="confirmationName" required /><button className="danger-button" type="submit">Delete account</button></form></details>
         </li>)}</ul> : <div className="finance-empty"><strong>No accounts yet</strong><p>Add cash, bank, wallet, or savings accounts to start tracking.</p></div>}
         <details className="finance-disclosure"><summary>Add an account</summary><form className="finance-form" action={createFinanceAccount}>
           <input type="hidden" name="month" value={data.month} />
@@ -167,7 +175,7 @@ export default async function FinancePage({searchParams}: PageProps<"/app/financ
     </section>
 
     <section className="finance-panel finance-category-panel"><div className="finance-section-heading"><div><p className="overline">YOUR LABELS</p><h2>Categories</h2></div><details className="finance-disclosure"><summary>Add category</summary><form className="finance-form" action={createFinanceCategory}><input type="hidden" name="month" value={data.month} /><div className="field"><label htmlFor="new-category-name">Category name</label><input id="new-category-name" name="name" required maxLength={100} /></div><div className="field"><label htmlFor="new-category-kind">Category type</label><select id="new-category-kind" name="kind">{financeKinds.map((kind) => <option value={kind} key={kind}>{kind}</option>)}</select></div><button className="secondary-button" type="submit">Add category</button></form></details></div>
-      <ul className="finance-category-list">{data.categories.map((category) => <li key={category.id}><span>{category.name}</span><small>{category.kind}{category.archived_at ? " · archived" : ""}</small>{!category.archived_at && <form action={archiveFinanceCategory}><input type="hidden" name="id" value={category.id} /><input type="hidden" name="month" value={data.month} /><button className="text-button" type="submit" aria-label={`Archive ${category.name}`}>Archive</button></form>}</li>)}</ul>
+      <ul className="finance-category-list">{data.categories.map((category) => <li key={category.id}><span>{category.name}</span><small>{category.kind}{category.archived_at ? " · archived" : ""}</small>{category.archived_at ? <form action={restoreFinanceCategory}><input type="hidden" name="id" value={category.id} /><input type="hidden" name="month" value={data.month} /><button className="text-button" type="submit" aria-label={`Restore ${category.name}`}>Restore</button></form> : <form action={archiveFinanceCategory}><input type="hidden" name="id" value={category.id} /><input type="hidden" name="month" value={data.month} /><button className="text-button" type="submit" aria-label={`Archive ${category.name}`}>Archive</button></form>}</li>)}</ul>
     </section>
   </div>;
 }

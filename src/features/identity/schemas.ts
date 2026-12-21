@@ -28,6 +28,10 @@ export const settingsSchema = z.object({
   currency: z.string().regex(/^[A-Z]{3}$/, "Choose a three-letter currency code."),
 });
 
+export const deleteAccountSchema = z.object({
+  confirmationEmail: z.string().trim().email().max(320),
+});
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

@@ -1,5 +1,5 @@
 import { describe,expect,it } from "vitest";
-import { financeAccountSchema,financeCategorySchema,financeTransactionSchema,savingsGoalSchema } from "./schemas";
+import { deleteFinanceAccountSchema,financeAccountSchema,financeCategorySchema,financeTransactionSchema,savingsGoalSchema } from "./schemas";
 
 describe("financeAccountSchema",() => {
   it("accepts a trimmed account and an exact opening amount",() => {
@@ -15,6 +15,12 @@ describe("financeCategorySchema",() => {
   it("accepts only income and expense categories",() => {
     expect(financeCategorySchema.safeParse({name:"Client work",kind:"income"}).success).toBe(true);
     expect(financeCategorySchema.safeParse({name:"Transfer",kind:"transfer"}).success).toBe(false);
+  });
+});
+describe("deleteFinanceAccountSchema",() => {
+  it("requires an account id and a confirmation name",() => {
+    expect(deleteFinanceAccountSchema.safeParse({id:"11111111-1111-4111-8111-111111111111",confirmationName:"Bank"}).success).toBe(true);
+    expect(deleteFinanceAccountSchema.safeParse({id:"bad",confirmationName:""}).success).toBe(false);
   });
 });
 describe("financeTransactionSchema",() => {

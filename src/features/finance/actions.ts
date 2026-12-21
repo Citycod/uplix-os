@@ -6,7 +6,7 @@ import { getCurrentWorkspace } from "@/features/identity/queries";
 import { parseMoneyToMinor } from "@/lib/money";
 import {
   archiveIdSchema, deleteTransactionSchema, financeAccountSchema, financeCategorySchema,
-  financeTransactionSchema, savingsGoalSchema,
+  deleteFinanceAccountSchema, financeTransactionSchema, savingsGoalSchema,
 } from "./schemas";
 
 function value(formData: FormData,key: string): string {
@@ -65,6 +65,39 @@ export async function archiveFinanceAccount(formData: FormData): Promise<void> {
   backToFinance("account-archived",value(formData,"month"));
 }
 
+export async function restoreFinanceAccount(formData: FormData): Promise<void> {
+  const parsed = archiveIdSchema.safeParse({id:value(formData,"id")});
+  if (!parsed.success) backToFinance("save-failed",value(formData,"month"));
+  const {client,workspace} = await getCurrentWorkspace();
+  const {data,error} = await client.from("financial_accounts").update({archived_at:null})
+    .eq("workspace_id",workspace.id).eq("id",parsed.data.id).not("archived_at","is",null).select("id").maybeSingle();
+  if (error || !data) backToFinance("save-failed",value(formData,"month"));
+  refreshFinance();
+  backToFinance("account-restored",value(formData,"month"));
+}
+
+export async function deleteFinanceAccount(formData: FormData): Promise<void> {
+  const parsed = deleteFinanceAccountSchema.safeParse({id:value(formData,"id"),confirmationName:value(formData,"confirmationName")});
+  const month = value(formData,"month");
+  if (!parsed.success) backToFinance("invalid-account-delete",month);
+  const {client,workspace} = await getCurrentWorkspace();
+  const {data:account,error:accountError} = await client.from("financial_accounts")
+    .select("id,name").eq("workspace_id",workspace.id).eq("id",parsed.data.id).maybeSingle();
+  if (accountError || !account) backToFinance("save-failed",month);
+  if (parsed.data.confirmationName !== account.name) backToFinance("account-delete-mismatch",month);
+  const [transactions,transfers,savings] = await Promise.all([
+    client.from("transactions").select("id").eq("workspace_id",workspace.id).eq("account_id",account.id).limit(1),
+    client.from("transactions").select("id").eq("workspace_id",workspace.id).eq("transfer_to_account_id",account.id).limit(1),
+    client.from("savings_goals").select("id").eq("workspace_id",workspace.id).eq("linked_account_id",account.id).limit(1),
+  ]);
+  if (transactions.error || transfers.error || savings.error) backToFinance("save-failed",month);
+  if (transactions.data?.length || transfers.data?.length || savings.data?.length) backToFinance("account-has-history",month);
+  const {error} = await client.from("financial_accounts").delete().eq("workspace_id",workspace.id).eq("id",account.id);
+  if (error) backToFinance("save-failed",month);
+  refreshFinance();
+  backToFinance("account-deleted",month);
+}
+
 export async function archiveFinanceCategory(formData: FormData): Promise<void> {
   const parsed = archiveIdSchema.safeParse({id:value(formData,"id")});
   if (!parsed.success) backToFinance("save-failed",value(formData,"month"));
@@ -75,6 +108,17 @@ export async function archiveFinanceCategory(formData: FormData): Promise<void> 
   if (error || !data) backToFinance("save-failed",value(formData,"month"));
   refreshFinance();
   backToFinance("category-archived",value(formData,"month"));
+}
+
+export async function restoreFinanceCategory(formData: FormData): Promise<void> {
+  const parsed = archiveIdSchema.safeParse({id:value(formData,"id")});
+  if (!parsed.success) backToFinance("save-failed",value(formData,"month"));
+  const {client,workspace} = await getCurrentWorkspace();
+  const {data,error} = await client.from("finance_categories").update({archived_at:null})
+    .eq("workspace_id",workspace.id).eq("id",parsed.data.id).not("archived_at","is",null).select("id").maybeSingle();
+  if (error || !data) backToFinance("save-failed",value(formData,"month"));
+  refreshFinance();
+  backToFinance("category-restored",value(formData,"month"));
 }
 
 export async function saveFinanceTransaction(formData: FormData): Promise<void> {

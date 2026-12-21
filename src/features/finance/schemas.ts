@@ -58,6 +58,10 @@ export const savingsGoalSchema = z.object({
 });
 
 export const archiveIdSchema = z.object({ id: z.uuid() });
+export const deleteFinanceAccountSchema = z.object({
+  id: z.uuid(),
+  confirmationName: z.string().trim().min(1).max(120),
+});
 export const deleteTransactionSchema = z.object({
   transactionId: z.uuid(),
   confirmationName: z.string().trim().min(1).max(240),

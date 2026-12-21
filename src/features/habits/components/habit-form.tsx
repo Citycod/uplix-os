@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { archiveHabit, createHabit, setHabitLog, updateHabit } from "../actions";
+import { archiveHabit, createHabit, restoreHabit, setHabitLog, updateHabit } from "../actions";
 import { habitSchema, type HabitInput } from "../schemas";
 
 type Area = { id: string; name: string; is_private: boolean };
@@ -65,4 +65,16 @@ export function HabitCheckButton({ habitId, day, done }: { habitId: string; day:
     setBusy(false);
   }
   return <span className="habit-check-wrap"><button className={done ? "habit-check is-done" : "habit-check"} type="button" aria-label={done ? "Undo habit check-in" : "Check in habit"} aria-pressed={done} disabled={busy} onClick={toggle}>{done ? "✓" : ""}</button>{message && <small role="status">{message}</small>}</span>;
+}
+
+export function RestoreHabitButton({ habitId, habitName }: { habitId: string; habitName: string }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function restore() {
+    setBusy(true);
+    const result = await restoreHabit({ habitId });
+    setMessage(result.ok ? "Restored" : result.error);
+    setBusy(false);
+  }
+  return <span><button className="text-button" type="button" aria-label={`Restore ${habitName}`} onClick={restore} disabled={busy}>{busy ? "Restoring…" : "Restore"}</button>{message && <small role="status">{message}</small>}</span>;
 }

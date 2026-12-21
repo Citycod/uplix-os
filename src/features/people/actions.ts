@@ -62,6 +62,17 @@ export async function archivePerson(input: { personId: string }): Promise<Action
   return { ok: true, personId: data.id };
 }
 
+export async function restorePerson(input: { personId: string }): Promise<ActionResult> {
+  const parsed = personIdSchema.safeParse(input);
+  if (!parsed.success) return invalid("Person could not be restored.");
+  const { client, workspace } = await getCurrentWorkspace();
+  const { data, error } = await client.from("people").update({ archived_at: null })
+    .eq("workspace_id", workspace.id).eq("id", parsed.data.personId).not("archived_at", "is", null).select("id").maybeSingle();
+  if (error || !data) return invalid("Person could not be restored.");
+  refreshPeople(data.id);
+  return { ok: true, personId: data.id };
+}
+
 export async function deletePerson(input: { personId: string; confirmationName: string }): Promise<ActionResult> {
   const parsed = personDeleteSchema.safeParse(input);
   if (!parsed.success) return invalid("Type the person’s name to confirm deletion.");
