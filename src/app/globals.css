@@ -148,6 +148,11 @@
 .field label { font-size: 13px; font-weight: 650; }
 .field input, .field select { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--background); color: var(--foreground); font: inherit; font-size: 14px; }
 .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.password-field-control { position: relative; }
+.password-field-control input { padding-right: 68px; }
+.password-visibility-toggle { position: absolute; top: 50%; right: 4px; min-width: 52px; min-height: 44px; padding: 0 8px; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--accent); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.password-visibility-toggle:hover { background: var(--surface-raised); }
+.password-visibility-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field [aria-invalid="true"] { border-color: #ed8b8b; }
 .field-error, .form-error { margin: 0; color: #f0a0a0; font-size: 12px; line-height: 1.4; }
 .form-error { padding: 11px 13px; border-radius: 8px; background: rgba(230, 70, 70, .1); }
