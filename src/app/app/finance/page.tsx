@@ -2,8 +2,9 @@ import Link from "next/link";
 import {
   archiveFinanceAccount, archiveFinanceCategory, createFinanceAccount, createFinanceCategory,
   deleteFinanceAccount, restoreFinanceAccount, restoreFinanceCategory,
-  deleteFinanceTransaction, saveFinanceTransaction, saveSavingsGoal,
+  deleteFinanceTransaction, saveSavingsGoal,
 } from "@/features/finance/actions";
+import { FinanceTransactionForm } from "@/features/finance/components/transaction-form";
 import { getFinancePageData } from "@/features/finance/queries";
 import { accountTypes, financeKinds, transactionKinds } from "@/features/finance/schemas";
 import { formatMinor } from "@/lib/money";
@@ -112,19 +113,7 @@ export default async function FinancePage({searchParams}: PageProps<"/app/financ
     <div className="finance-layout">
       <section className="finance-panel finance-entry-panel" id="quick-add">
         <p className="overline">QUICK ADD</p><h2>Record money movement</h2><p className="muted-copy">Transfers move money between accounts without changing monthly income or expenses.</p>
-        {activeAccounts.length ? <form className="finance-form" action={saveFinanceTransaction}>
-          <input type="hidden" name="month" value={data.month} />
-          <div className="finance-form-grid">
-            <div className="field"><label htmlFor="finance-kind">Type</label><select id="finance-kind" name="kind" defaultValue={transactionKinds.includes(filters.kind as typeof transactionKinds[number]) ? filters.kind : "expense"}>{transactionKinds.map((kind) => <option key={kind} value={kind}>{kind[0]?.toUpperCase()}{kind.slice(1)}</option>)}</select></div>
-            <div className="field"><label htmlFor="finance-amount">Amount</label><input id="finance-amount" name="amount" inputMode="decimal" placeholder="0.00" required /></div>
-            <div className="field"><label htmlFor="finance-account">Account</label><select id="finance-account" name="accountId" required>{activeAccounts.map((account) => <option key={account.id} value={account.id}>{accountOptionLabel(account)}</option>)}</select></div>
-            <div className="field"><label htmlFor="finance-category">Category (income or expense)</label><select id="finance-category" name="categoryId" defaultValue=""><option value="">Choose category</option>{activeCategories.map((category) => <option key={category.id} value={category.id}>{category.name} · {category.kind}</option>)}</select></div>
-            <div className="field"><label htmlFor="finance-transfer-destination">Transfer destination</label><select id="finance-transfer-destination" name="transferToAccountId" defaultValue=""><option value="">Choose destination account</option>{activeAccounts.map((account) => <option key={account.id} value={account.id}>{accountOptionLabel(account)}</option>)}</select></div>
-            <div className="field"><label htmlFor="finance-date">Date</label><input id="finance-date" name="occurredOn" type="date" defaultValue={data.today} required /></div>
-          </div>
-          <div className="field"><label htmlFor="finance-note">Note <span className="field-hint">Optional</span></label><input id="finance-note" name="note" maxLength={2000} /></div>
-          <button className="secondary-button" type="submit">Add transaction</button>
-        </form> : <div className="finance-empty"><strong>Add an account first</strong><p>Each income, expense, and transfer belongs to an account.</p></div>}
+        {activeAccounts.length ? <FinanceTransactionForm accounts={activeAccounts} categories={activeCategories} month={data.month} today={data.today} defaultKind={transactionKinds.includes(filters.kind as typeof transactionKinds[number]) ? filters.kind as typeof transactionKinds[number] : "expense"} /> : <div className="finance-empty"><strong>Add an account first</strong><p>Each income, expense, and transfer belongs to an account.</p></div>}
       </section>
 
       <section className="finance-panel">
@@ -168,7 +157,7 @@ export default async function FinancePage({searchParams}: PageProps<"/app/financ
         return <li key={transaction.id}>
           <div className="finance-transaction-main"><strong>{transaction.note || transaction.category_name || (transaction.kind === "transfer" ? "Account transfer" : transaction.kind)}</strong><small>{transaction.occurred_on} · {transaction.account_name}{transaction.category_name ? ` · ${transaction.category_name}` : ""}{transaction.transfer_to_account_name ? ` → ${transaction.transfer_to_account_name}` : ""}</small></div>
           <b className={transaction.kind === "expense" ? "is-expense" : transaction.kind === "income" ? "is-income" : ""}>{transaction.kind === "expense" ? "−" : transaction.kind === "income" ? "+" : ""}{formatMinor(String(transaction.amount_minor),transaction.currency_code)}</b>
-          <details className="finance-disclosure"><summary>Edit</summary><TransactionForm transaction={transaction} accounts={activeAccounts} categories={activeCategories} month={data.month} /></details>
+          <details className="finance-disclosure"><summary>Edit</summary><FinanceTransactionForm transaction={transaction} accounts={activeAccounts} categories={activeCategories} month={data.month} today={data.today} /></details>
           <details className="finance-disclosure"><summary>Delete</summary><form className="finance-delete-form" action={deleteFinanceTransaction}><input type="hidden" name="transactionId" value={transaction.id} /><input type="hidden" name="month" value={data.month} /><p>Type <strong>{label}</strong> to confirm deletion.</p><label htmlFor={`delete-transaction-${transaction.id}`}>Confirmation text</label><input id={`delete-transaction-${transaction.id}`} name="confirmationName" required /><button className="danger-button" type="submit">Delete transaction</button></form></details>
         </li>;
       })}</ul> : <div className="finance-empty"><strong>No transactions for this month</strong><p>Record an income, expense, or transfer above. Transfers do not count as income or expenses.</p></div>}
@@ -193,21 +182,5 @@ function SavingsGoalForm({goal,accounts,month,currency}: {
     <div className="finance-form-grid"><div className="field"><label htmlFor={`savings-target-${goal?.id ?? "new"}`}>Target amount</label><input id={`savings-target-${goal?.id ?? "new"}`} name="target" inputMode="decimal" defaultValue={goal ? amountInput(goal.targetMinor) : ""} required /></div><div className="field"><label htmlFor={`savings-currency-${goal?.id ?? "new"}`}>Currency</label><select id={`savings-currency-${goal?.id ?? "new"}`} name="currencyCode" defaultValue={goal?.currency_code ?? currency}>{currencies.map((code) => <option key={code}>{code}</option>)}</select></div></div>
     <div className="finance-form-grid"><div className="field"><label htmlFor={`savings-date-${goal?.id ?? "new"}`}>Target date</label><input id={`savings-date-${goal?.id ?? "new"}`} name="targetDate" type="date" defaultValue={goal?.target_date ?? ""} /></div><div className="field"><label htmlFor={`savings-account-${goal?.id ?? "new"}`}>Linked account</label><select id={`savings-account-${goal?.id ?? "new"}`} name="linkedAccountId" defaultValue={goal?.linked_account_id ?? ""}><option value="">No linked account</option>{accounts.map((account) => <option key={account.id} value={account.id}>{accountOptionLabel(account)}</option>)}</select></div></div>
     <button className="secondary-button" type="submit">{goal ? "Save savings goal" : "Add savings goal"}</button>
-  </form>;
-}
-
-function TransactionForm({transaction,accounts,categories,month}: {
-  transaction?: {id:string;kind:string;amount_minor:number | string;currency_code:string;account_id:string;category_id:string | null;transfer_to_account_id:string | null;occurred_on:string;note:string | null};
-  accounts: {id:string;name:string;type:string;currency_code:string}[];
-  categories: {id:string;name:string;kind:string}[];
-  month:string;
-}) {
-  return <form className="finance-form" action={saveFinanceTransaction}>
-    <input type="hidden" name="month" value={month} />{transaction && <input type="hidden" name="transactionId" value={transaction.id} />}
-    <div className="finance-form-grid"><div className="field"><label htmlFor={`edit-kind-${transaction?.id ?? "new"}`}>Transaction type</label><select id={`edit-kind-${transaction?.id ?? "new"}`} name="kind" defaultValue={transaction?.kind ?? "expense"}>{transactionKinds.map((kind) => <option value={kind} key={kind}>{kind}</option>)}</select></div><div className="field"><label htmlFor={`edit-amount-${transaction?.id ?? "new"}`}>Amount</label><input id={`edit-amount-${transaction?.id ?? "new"}`} name="amount" inputMode="decimal" defaultValue={transaction ? amountInput(transaction.amount_minor) : ""} required /></div></div>
-    <div className="finance-form-grid"><div className="field"><label htmlFor={`edit-account-${transaction?.id ?? "new"}`}>Account</label><select id={`edit-account-${transaction?.id ?? "new"}`} name="accountId" defaultValue={transaction?.account_id ?? ""} required>{accounts.map((account) => <option key={account.id} value={account.id}>{accountOptionLabel(account)}</option>)}</select></div><div className="field"><label htmlFor={`edit-category-${transaction?.id ?? "new"}`}>Category</label><select id={`edit-category-${transaction?.id ?? "new"}`} name="categoryId" defaultValue={transaction?.category_id ?? ""}><option value="">No category (transfer)</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name} · {category.kind}</option>)}</select></div></div>
-    <div className="finance-form-grid"><div className="field"><label htmlFor={`edit-destination-${transaction?.id ?? "new"}`}>Transfer destination</label><select id={`edit-destination-${transaction?.id ?? "new"}`} name="transferToAccountId" defaultValue={transaction?.transfer_to_account_id ?? ""}><option value="">No destination</option>{accounts.map((account) => <option key={account.id} value={account.id}>{accountOptionLabel(account)}</option>)}</select></div><div className="field"><label htmlFor={`edit-date-${transaction?.id ?? "new"}`}>Date</label><input id={`edit-date-${transaction?.id ?? "new"}`} name="occurredOn" type="date" defaultValue={transaction?.occurred_on ?? ""} required /></div></div>
-    <div className="field"><label htmlFor={`edit-note-${transaction?.id ?? "new"}`}>Note</label><input id={`edit-note-${transaction?.id ?? "new"}`} name="note" defaultValue={transaction?.note ?? ""} maxLength={2000} /></div>
-    <button className="secondary-button" type="submit">{transaction ? "Save transaction" : "Add transaction"}</button>
   </form>;
 }
