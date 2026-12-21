@@ -40,4 +40,6 @@ export type ReviewStats = {
   wins_count: number;
   people_contacted_in_rhythm: number;
   people_overdue: number;
+  pages_read: number;
+  books_finished: number;
 };

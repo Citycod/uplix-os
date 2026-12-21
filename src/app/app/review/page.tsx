@@ -18,6 +18,20 @@ export default async function ReviewPage({ searchParams }: PageProps<"/app/revie
       <dl className="dashboard-money-stats"><div><dt>Income · {data.finance.transactions} transactions</dt><dd>{formatMinor(data.finance.incomeMinor,data.finance.currencyCode)}</dd></div><div><dt>Expenses</dt><dd>{formatMinor(data.finance.expenseMinor,data.finance.currencyCode)}</dd></div><div><dt>Net</dt><dd>{formatMinor(data.finance.netMinor,data.finance.currencyCode)}</dd></div></dl>
       <p className="muted-copy">Aggregate totals only. Notes and transaction details stay in Finance.</p>
     </section>
+    <section className="review-history-panel review-reading-panel"><div className="section-heading"><div><p className="overline">READING AREA</p><h2>Takeaways this week</h2></div><Link href="/app/books">Open Books →</Link></div>
+      {data.readingReflections.length ? <ul className="review-reading-list">{data.readingReflections.map((reflection) => {
+        const area = reflection.area;
+        if (!area) return null;
+        const privateCount = reflection.private_takeaways_count ?? 0;
+        return <li key={reflection.life_area_id} style={{"--area-color":area.color} as React.CSSProperties}>
+          <strong>{area.name}</strong>
+          <p>{area.is_private
+            ? privateCount > 0 ? `${privateCount} private ${privateCount === 1 ? "takeaway" : "takeaways"} saved.` : "No private takeaways logged this week."
+            : reflection.takeaway ?? "No takeaway logged this week."}</p>
+        </li>;
+      })}</ul> : <div className="dashboard-empty">No reading takeaways were logged this week.</div>}
+      <p className="muted-copy">Private life areas show a count only. Note text stays on the Books screen.</p>
+    </section>
     {data.pastReviews.length > 0 && <section className="review-history-panel"><div className="section-heading"><div><p className="overline">LOOK BACK A LITTLE FURTHER</p><h2>Recent reviews</h2></div><span className="section-count">{data.pastReviews.length} saved</span></div>
       <ol className="review-history-list">{data.pastReviews.map((item) => {
         const ranked = item.stats_snapshot.map((row) => ({ area: areaById.get(row.life_area_id), effort: row.tasks_completed + row.habit_done })).filter((row) => row.area).sort((a, b) => b.effort - a.effort);

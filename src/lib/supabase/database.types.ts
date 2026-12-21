@@ -89,6 +89,96 @@ export type Database = {
           },
         ]
       }
+      book_notes: {
+        Row: {
+          body: string
+          book_id: string
+          created_at: string
+          id: string
+          kind: string
+          page: number | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          body: string
+          book_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          page?: number | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          body?: string
+          book_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          page?: number | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      books: {
+        Row: {
+          author: string | null
+          cover_url: string | null
+          created_at: string
+          finished_on: string | null
+          goal_id: string | null
+          id: string
+          isbn: string | null
+          life_area_id: string
+          rating: number | null
+          started_on: string | null
+          status: string
+          title: string
+          total_pages: number
+          updated_at: string
+          verdict: string | null
+          workspace_id: string
+        }
+        Insert: {
+          author?: string | null
+          cover_url?: string | null
+          created_at?: string
+          finished_on?: string | null
+          goal_id?: string | null
+          id?: string
+          isbn?: string | null
+          life_area_id: string
+          rating?: number | null
+          started_on?: string | null
+          status?: string
+          title: string
+          total_pages: number
+          updated_at?: string
+          verdict?: string | null
+          workspace_id: string
+        }
+        Update: {
+          author?: string | null
+          cover_url?: string | null
+          created_at?: string
+          finished_on?: string | null
+          goal_id?: string | null
+          id?: string
+          isbn?: string | null
+          life_area_id?: string
+          rating?: number | null
+          started_on?: string | null
+          status?: string
+          title?: string
+          total_pages?: number
+          updated_at?: string
+          verdict?: string | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       daily_entries: {
         Row: {
           carries_over: string
@@ -643,6 +733,42 @@ export type Database = {
           },
         ]
       }
+      reading_sessions: {
+        Row: {
+          book_id: string
+          created_at: string
+          id: string
+          minutes: number | null
+          page_from: number
+          page_to: number
+          read_on: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          id?: string
+          minutes?: number | null
+          page_from: number
+          page_to: number
+          read_on: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          id?: string
+          minutes?: number | null
+          page_from?: number
+          page_to?: number
+          read_on?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1182,6 +1308,28 @@ export type Database = {
           },
         ]
       }
+      book_progress: {
+        Row: {
+          author: string | null
+          book_id: string | null
+          finished_on: string | null
+          goal_id: string | null
+          life_area_id: string | null
+          pages_last_7_days: number | null
+          pages_per_day_30d: number | null
+          percent: number | null
+          rating: number | null
+          started_on: string | null
+          status: string | null
+          title: string | null
+          total_pages: number | null
+          verdict: string | null
+          workspace_id: string | null
+          current_page: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       finance_transactions: {
         Row: {
           account_id: string | null
@@ -1403,9 +1551,29 @@ export type Database = {
         Args: { p_workspace_id: string }
         Returns: undefined
       }
+      set_book_status: {
+        Args: {
+          p_book_id: string
+          p_finished_on?: string | null
+          p_rating?: number | null
+          p_status: string
+          p_takeaway?: string | null
+          p_verdict?: string | null
+        }
+        Returns: string
+      }
       set_today_top3: {
         Args: { p_day: string; p_pin: boolean; p_task_id: string }
         Returns: string
+      }
+      weekly_book_reflections: {
+        Args: { p_week_start: string }
+        Returns: {
+          life_area_id: string
+          private_takeaways_count: number
+          takeaway: string | null
+          workspace_id: string
+        }[]
       }
       valid_weekdays: { Args: { p_days: number[] }; Returns: boolean }
       weekly_stats: {
@@ -1416,6 +1584,8 @@ export type Database = {
           habit_done: number
           habit_target: number
           life_area_id: string
+          books_finished: number
+          pages_read: number
           people_contacted_in_rhythm: number
           people_overdue: number
           tasks_completed: number
