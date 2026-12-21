@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { archivePerson, deletePerson, logPersonInteraction, snoozePerson } from "../actions";
+import { archivePerson, deletePerson, logPersonInteraction, restorePerson, snoozePerson } from "../actions";
 import type { InteractionKind } from "../schemas";
 
 const interactionKinds: { value: InteractionKind; label: string }[] = [
@@ -68,6 +68,20 @@ export function ArchivePersonButton({ personId }: { personId: string }) {
     });
   }
   return <div className="person-danger-action"><button className="text-button" type="button" onClick={archive} disabled={pending}>{pending ? "Archiving…" : "Archive person"}</button>{message && <span role="status">{message}</span>}</div>;
+}
+
+export function RestorePersonButton({ personId }: { personId: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState("");
+  function restore() {
+    startTransition(async () => {
+      const result = await restorePerson({ personId });
+      setMessage(result.ok ? "Person restored." : result.error);
+      if (result.ok) { router.push(`/app/people/${personId}`); router.refresh(); }
+    });
+  }
+  return <div className="person-danger-action"><button className="secondary-button" type="button" onClick={restore} disabled={pending}>{pending ? "Restoring…" : "Restore person"}</button>{message && <span role="status">{message}</span>}</div>;
 }
 
 export function DeletePersonForm({ personId, personName }: { personId: string; personName: string }) {

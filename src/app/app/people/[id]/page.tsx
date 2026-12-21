@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArchivePersonButton, DeletePersonForm, LogContactButton } from "@/features/people/components/people-controls";
+import { ArchivePersonButton, DeletePersonForm, LogContactButton, RestorePersonButton } from "@/features/people/components/people-controls";
 import { PersonForm } from "@/features/people/components/person-form";
 import { getPersonDetailData } from "@/features/people/queries";
 import type { RelationshipTag } from "@/features/people/schemas";
@@ -25,7 +25,7 @@ export default async function PersonDetailPage({ params }: PageProps<"/app/peopl
     <div className="page-heading"><div><p className="overline">{person.relationship_tag.toUpperCase()}</p><h1>{person.name}<span className="accent-period">.</span></h1><p className="page-subtitle">{person.contact_rhythm_days ? `A check-in about every ${person.contact_rhythm_days} days.` : "No contact reminder set."}</p></div>{person.archived_at ? <span className="page-chip">Archived</span> : <LogContactButton personId={person.id} />}</div>
     <div className="person-detail-layout">
       <section className="person-profile-panel"><p className="overline">PERSON DETAILS</p><h2>Edit details</h2><PersonForm person={{ id: person.id, ...personInput }} />
-        {!person.archived_at && <ArchivePersonButton personId={person.id} />}
+        {person.archived_at ? <RestorePersonButton personId={person.id} /> : <ArchivePersonButton personId={person.id} />}
         <DeletePersonForm personId={person.id} personName={person.name} />
       </section>
       <section className="person-timeline-panel"><div className="people-list-heading"><div><p className="overline">PRIVATE HISTORY</p><h2>Contact timeline</h2></div><span className="section-count">{interactions.length} logged</span></div>

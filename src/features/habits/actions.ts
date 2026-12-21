@@ -56,6 +56,17 @@ export async function archiveHabit(input: { habitId: string }): Promise<ActionRe
   return { ok: true };
 }
 
+export async function restoreHabit(input: { habitId: string }): Promise<ActionResult> {
+  const parsed = habitIdSchema.safeParse(input);
+  if (!parsed.success) return invalid("Habit could not be restored.");
+  const { client, workspace } = await getCurrentWorkspace();
+  const { data, error } = await client.from("habits").update({ active: true })
+    .eq("workspace_id", workspace.id).eq("id", parsed.data.habitId).eq("active", false).select("id").maybeSingle();
+  if (error || !data) return invalid("Habit could not be restored.");
+  refreshHabitViews();
+  return { ok: true };
+}
+
 export async function setHabitLog(input: { habitId: string; logDate: string; done: boolean; note?: string }): Promise<ActionResult> {
   const parsed = habitLogSchema.safeParse(input);
   if (!parsed.success) return invalid("Habit check-in could not be saved.");

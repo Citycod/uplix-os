@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
 import { getCurrentWorkspace } from "./queries";
 import {
   forgotPasswordSchema,
+  deleteAccountSchema,
   loginSchema,
   resetPasswordSchema,
   settingsSchema,
@@ -96,6 +99,36 @@ export async function updateWorkspaceSettings(input: SettingsInput): Promise<Act
   if (error) return invalid("Settings could not be saved. Try again.");
   revalidatePath("/app/settings");
   return { ok: true };
+}
+
+export async function deleteOwnAccount(input: { confirmationEmail: string }): Promise<ActionResult> {
+  const parsed = deleteAccountSchema.safeParse(input);
+  if (!parsed.success) return invalid("Enter the signed-in email to confirm account deletion.");
+  let current: Awaited<ReturnType<typeof getCurrentWorkspace>>;
+  try {
+    current = await getCurrentWorkspace();
+  } catch {
+    return invalid("Sign in again before deleting your account.");
+  }
+  const { client, user, workspace } = current;
+  if (!user.email || user.email.trim().toLowerCase() !== parsed.data.confirmationEmail.toLowerCase()) {
+    return invalid("The email did not match. Nothing was deleted.");
+  }
+  const { data: ownedWorkspace, error: workspaceError } = await client.from("workspaces")
+    .select("owner_id").eq("id", workspace.id).maybeSingle();
+  if (workspaceError || ownedWorkspace?.owner_id !== user.id) {
+    return invalid("Only the workspace owner can delete this account.");
+  }
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) return invalid("Account deletion is not configured on the server.");
+  const admin = createSupabaseClient<Database>(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) return invalid("Account deletion failed. Your data was not removed.");
+  try { await client.auth.signOut(); } catch { /* The auth user is already deleted. */ }
+  redirect("/login");
 }
 
 export async function signOut() {
