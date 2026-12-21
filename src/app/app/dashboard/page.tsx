@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDashboardData } from "@/features/review/queries";
+import { formatMinor } from "@/lib/money";
 
 export default async function DashboardPage() {
   let data: Awaited<ReturnType<typeof getDashboardData>>;
@@ -27,7 +28,10 @@ export default async function DashboardPage() {
       <section className="dashboard-panel"><div className="section-heading"><div><p className="overline">REMEMBER THE GOOD</p><h2>Recent wins</h2></div><Link href="/app/wins">All wins →</Link></div>
         {data.wins.length ? <ul className="dashboard-win-list">{data.wins.map((win) => <li key={win.id}><span aria-hidden="true">✦</span><div><strong>{win.title}</strong><small>{win.area?.name ?? "Personal"} · {win.achieved_on}</small></div></li>)}</ul> : <div className="dashboard-empty">Your wins will appear here as you record them.</div>}
       </section>
-      <section className="dashboard-slot"><div><p className="overline">Coming soon</p><h2>Money</h2><p>Personal finance tools will be available soon.</p></div></section>
+      <section className="dashboard-panel dashboard-money-panel"><div className="section-heading"><div><p className="overline">MONTHLY FLOW</p><h2>Money this month</h2></div><Link href="/app/finance">Open finance →</Link></div>
+        <dl className="dashboard-money-stats"><div><dt>Income</dt><dd>{formatMinor(data.money.incomeMinor,data.money.currencyCode)}</dd></div><div><dt>Spent</dt><dd>{formatMinor(data.money.expenseMinor,data.money.currencyCode)}</dd></div></dl>
+        {data.money.savingsGoal ? <div className="dashboard-money-saving"><div><span>{data.money.savingsGoal.name}</span><strong>{formatMinor(data.money.savingsGoal.balanceMinor,data.money.savingsGoal.currencyCode)} / {formatMinor(data.money.savingsGoal.targetMinor,data.money.savingsGoal.currencyCode)}</strong></div><div className="finance-progress" role="progressbar" aria-label={`${data.money.savingsGoal.name} savings progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={data.money.savingsGoal.progressPercent}><span style={{width:`${data.money.savingsGoal.progressPercent}%`}} /></div></div> : <p className="dashboard-empty">Add a savings goal in Finance to see progress here.</p>}
+      </section>
       <section className="dashboard-slot"><div><p className="overline">Coming soon</p><h2>Reading</h2><p>Reading tools will be available soon.</p></div></section>
     </div>
   </div>;

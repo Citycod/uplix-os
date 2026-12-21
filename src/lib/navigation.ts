@@ -9,7 +9,7 @@ export const sections = {
   habits: { title: "Habits", description: "Build the small promises that add up.", milestone: "M4" },
   wins: { title: "Wins", description: "Keep evidence of what you moved forward.", milestone: "M4" },
   people: { title: "People", description: "Remember who matters and keep in touch.", milestone: "M6" },
-  finance: { title: "Finance", description: "Your personal finances will live here.", milestone: "M7" },
+  finance: { title: "Finance", description: "Track money in, money out, and the savings you are building.", milestone: "M7" },
   books: { title: "Books", description: "Your reading progress will live here.", milestone: "M8" },
   settings: { title: "Settings", description: "Your preferences will live here.", milestone: "M1" },
 } as const;
