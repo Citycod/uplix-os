@@ -1,6 +1,6 @@
 -- pgTAP: M7 finance constraints, balances, summaries, audit, and workspace isolation.
 begin;
-select plan(40);
+select plan(41);
 
 insert into auth.users (id,email) values
  ('17171717-1717-4171-8171-171717171717','finance-a@test.dev'),
@@ -53,8 +53,10 @@ select ok((select relrowsecurity from pg_class where oid='public.finance_categor
 select ok((select relrowsecurity from pg_class where oid='public.transactions'::regclass),'transactions have RLS');
 select ok((select relrowsecurity from pg_class where oid='public.savings_goals'::regclass),'savings goals have RLS');
 select ok((select relrowsecurity from pg_class where oid='public.audit_logs'::regclass),'audit logs have RLS');
-select is((select count(*)::int from public.finance_categories where workspace_id=(select a_workspace from finance_test_ids)),10,
+select is((select count(*)::int from public.finance_categories where workspace_id=(select a_workspace from finance_test_ids)),11,
   'default income and expense categories are seeded');
+select is((select count(*)::int from public.finance_categories where name='Salary' and kind='income'),2,
+  'Salary is seeded as an income category in each workspace');
 select throws_ok($$insert into public.transactions(workspace_id,account_id,category_id,kind,amount_minor,currency_code,occurred_on)
 select a_workspace,(select id from public.financial_accounts where name='Everyday' and workspace_id=a_workspace),
 (select id from public.finance_categories where workspace_id=a_workspace and name='Food'),'expense',0,'NGN',date '2026-12-02' from finance_test_ids$$,
@@ -145,7 +147,7 @@ select is((select count(*)::int from public.audit_logs where table_name='transac
 select is((select count(*)::int from public.financial_accounts),3,'user reads only own accounts');
 select is((select count(*)::int from public.transactions),3,'user reads own transactions');
 select is((select count(*)::int from public.finance_transactions),3,'exact transaction view keeps workspace RLS');
-select is((select count(*)::int from public.finance_categories),10,'user reads own categories');
+select is((select count(*)::int from public.finance_categories),11,'user reads own categories including Salary');
 select is((select count(*)::int from public.audit_logs where table_name='transactions'),6,'user reads own audit history');
 select is((select count(*)::int from public.savings_goals),1,'user reads only own savings goals');
 select is((select count(*)::int from public.savings_goals_progress),1,'savings progress view keeps workspace RLS');
