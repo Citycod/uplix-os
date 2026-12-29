@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { BookOpen, CalendarDays, CalendarRange, CircleDollarSign, ClipboardList, Leaf, LayoutDashboard, Menu, MoreHorizontal, Plus, Settings, Sparkles, Target, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { primaryNav, secondaryNav, sections, type Section } from "@/lib/navigation";
+import { ConnectionStatus } from "@/components/connection-status";
 
 const navIcons: Record<Section, LucideIcon> = {
   today: CalendarDays,
@@ -80,6 +81,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             <span className="brand-mark" aria-hidden="true">U</span><strong>UPLIX</strong>
           </Link>
           <span className="topbar-label">Your growth, one day at a time.</span>
+          <ConnectionStatus />
           <Link href="/app/add" className="topbar-quick-add"><span aria-hidden="true">+</span> Add task</Link>
         </header>
         <main id="main-content" className="main-content">{children}</main>
