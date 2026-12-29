@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e12">
+  <title>UPLIX OS — animated social storyboard</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0e12; --panel:#14191f; --panel-2:#1b222a; --line:#29323c; --text:#f5f7f4; --muted:#99a6b2; --lime:#b8ee7a; --blue:#75b8ef; --purple:#b693e9; --green:#76d39a; --amber:#edbd69; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#050608; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { display:grid; place-items:center; }
+    .reel { position:relative; isolation:isolate; width:min(100vw, 56.25dvh); height:min(100dvh, 177.78vw); overflow:hidden; background:var(--bg); color:var(--text); box-shadow:0 25px 90px #0009; }
+    .noise { position:absolute; inset:0; z-index:-1; opacity:.15; background-image:radial-gradient(#fff 0.45px,transparent .7px); background-size:5px 5px; mask-image:linear-gradient(150deg,#000,transparent 70%); }
+    .topline { position:absolute; z-index:5; inset:26px 24px auto; display:flex; align-items:center; justify-content:space-between; font-size:10px; font-weight:750; letter-spacing:.19em; color:var(--muted); text-transform:uppercase; }
+    .brand { display:flex; gap:9px; align-items:center; color:var(--text); letter-spacing:-.04em; font-size:14px; }
+    .brand-mark { display:grid; width:25px; height:25px; place-items:center; border-radius:8px; background:var(--lime); color:#11170d; font-size:15px; font-weight:950; }
+    .scene { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:76px 27px 74px; opacity:0; visibility:hidden; transform:translateY(14px) scale(.985); transition:opacity .5s ease,transform .65s cubic-bezier(.2,.7,.2,1),visibility .5s; }
+    .scene.active { opacity:1; visibility:visible; transform:none; }
+    .eyebrow { display:flex; align-items:center; gap:8px; margin:0 0 17px; color:var(--lime); font-size:10px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    .eyebrow::before { width:21px; height:1px; background:var(--lime); content:""; }
+    h1,h2,p { margin-top:0; }
+    h1 { max-width:330px; margin-bottom:15px; font-size:clamp(40px,11vw,62px); line-height:.98; letter-spacing:-.075em; font-weight:780; }
+    h2 { margin-bottom:8px; font-size:25px; line-height:1.05; letter-spacing:-.05em; }
+    .copy { max-width:310px; margin:0; color:#a8b4bf; font-size:14px; line-height:1.55; }
+    .lime-dot { color:var(--lime); }
+    .hero-orbit { position:absolute; right:-89px; bottom:102px; width:260px; height:260px; border:1px solid #b8ee7a30; border-radius:50%; transform:rotate(-25deg); }
+    .hero-orbit::before,.hero-orbit::after { position:absolute; inset:25px; border:1px solid #b8ee7a25; border-radius:50%; content:""; }
+    .hero-orbit::after { inset:60px; background:radial-gradient(circle,#b8ee7a1c,transparent 70%); }
+    .hero-core { position:absolute; right:68px; bottom:194px; display:grid; width:60px; height:60px; place-items:center; border-radius:18px; background:var(--lime); color:#10150d; font-size:34px; font-weight:950; box-shadow:0 0 52px #b8ee7a45; animation:breathe 2.8s ease-in-out infinite; }
+    .mock { width:100%; margin-top:27px; padding:13px; border:1px solid var(--line); border-radius:17px; background:linear-gradient(145deg,#171d24,#11161b); box-shadow:0 22px 55px #0007; }
+    .mock-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; color:#aab6c1; font-size:9px; }
+    .mock-brand { display:flex; align-items:center; gap:6px; color:var(--text); font-size:10px; font-weight:800; }
+    .mini-mark { display:grid; width:17px; height:17px; place-items:center; border-radius:5px; background:var(--lime); color:#11170d; font-weight:900; }
+    .mock-date { color:#94a2af; font-size:8px; }
+    .mock-title { margin:0 0 8px; font-size:31px; letter-spacing:-.08em; }
+    .mock-caption { margin:0 0 12px; color:#97a5b2; font-size:9px; }
+    .task-row,.goal-row,.money-row,.tool-row { display:flex; align-items:center; gap:9px; min-height:41px; padding:7px 9px; border:1px solid #29323c; border-radius:9px; background:#171d23; }
+    .task-row + .task-row,.goal-row + .goal-row,.money-row + .money-row,.tool-row + .tool-row { margin-top:6px; }
+    .check { display:grid; flex:none; width:17px; height:17px; place-items:center; border:1px solid #53616d; border-radius:50%; color:#11170d; font-size:10px; }
+    .check.done { border-color:var(--lime); background:var(--lime); }
+    .row-copy { min-width:0; flex:1; display:grid; gap:3px; }
+    .row-copy strong { overflow:hidden; color:#edf1f3; font-size:9px; font-weight:680; text-overflow:ellipsis; white-space:nowrap; }
+    .row-copy small { color:#85929e; font-size:7px; }
+    .tag { padding:4px 6px; border:1px solid #53633e; border-radius:6px; color:var(--lime); font-size:7px; }
+    .bottom-tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:10px; padding-top:8px; border-top:1px solid #29323c; }
+    .bottom-tabs span { display:grid; justify-items:center; gap:4px; color:#85929e; font-size:6px; }
+    .bottom-tabs b { font-size:12px; font-weight:500; }
+    .bottom-tabs .current { color:var(--lime); }
+    .goal-row { min-height:52px; }
+    .area { width:7px; height:7px; flex:none; border-radius:50%; background:var(--blue); }
+    .area.purple { background:var(--purple); }.area.green { background:var(--green); }.area.amber { background:var(--amber); }
+    .bar { height:4px; margin-top:2px; overflow:hidden; border-radius:8px; background:#29323c; }
+    .bar i { display:block; height:100%; border-radius:inherit; background:var(--lime); transform-origin:left; animation:fill .9s .3s both; }
+    .money-hero { display:flex; justify-content:space-between; align-items:end; margin-bottom:12px; padding:13px; border:1px solid #2b3540; border-radius:11px; background:#10151a; }
+    .money-hero small { color:#97a5b2; font-size:8px; }.money-hero strong { display:block; margin-top:5px; font-size:23px; letter-spacing:-.05em; }.money-hero b { color:var(--green); font-size:8px; }
+    .money-row { min-height:36px; }.money-row .row-copy strong { font-size:8px; }.money-row > strong { font-size:9px; }.positive { color:var(--green); }.negative { color:#f08b83; }
+    .tool-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:11px; }
+    .tool-row { min-height:42px; margin:0!important; font-size:8px; }.tool-icon { display:grid; width:20px; height:20px; place-items:center; border-radius:6px; background:#202831; color:var(--lime); font-size:10px; }
+    .review-card { margin-top:21px; padding:15px; border:1px solid #3b4a39; border-radius:13px; background:linear-gradient(130deg,#1d2822,#141a1e 68%); }
+    .review-card small { color:var(--lime); font-size:8px; font-weight:800; letter-spacing:.18em; }.review-card strong { display:block; margin:9px 0 5px; font-size:17px; letter-spacing:-.04em; }.review-card p { margin:0; color:#a8b4bf; font-size:9px; line-height:1.5; }
+    .close-mark { display:grid; width:68px; height:68px; margin:0 0 24px; place-items:center; border-radius:20px; background:var(--lime); color:#11170d; font-size:42px; font-weight:950; box-shadow:0 0 70px #b8ee7a30; }
+    .close-line { width:68px; height:2px; margin-top:22px; background:linear-gradient(90deg,var(--lime),transparent); transform-origin:left; animation:line-in .8s .3s both; }
+    .footer { position:absolute; z-index:5; inset:auto 24px 24px; display:flex; align-items:center; gap:10px; }
+    .progress { flex:1; height:2px; overflow:hidden; background:#ffffff22; }
+    .progress i { display:block; width:0; height:100%; background:var(--lime); }
+    .play-state { min-width:38px; color:#95a1ad; font-size:8px; font-variant-numeric:tabular-nums; text-align:right; }
+    .controls { position:absolute; z-index:10; inset:18px 18px auto auto; display:flex; gap:6px; opacity:0; transition:opacity .2s; }
+    .reel:hover .controls,.reel:focus-within .controls { opacity:1; }
+    .controls button { min-width:36px; min-height:36px; padding:0 10px; border:1px solid #ffffff24; border-radius:8px; background:#0b0e12b8; color:white; font:inherit; font-size:11px; cursor:pointer; }
+    .controls button:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+    .scene.active .mock { animation:card-in .75s .12s both; }
+    .scene.active .task-row:nth-child(1) { animation:row-in .45s .3s both; }.scene.active .task-row:nth-child(2) { animation:row-in .45s .43s both; }.scene.active .task-row:nth-child(3) { animation:row-in .45s .56s both; }
+    @keyframes card-in { from { opacity:0; transform:translateY(20px) scale(.98); } to { opacity:1; transform:none; } }
+    @keyframes row-in { from { opacity:0; transform:translateX(9px); } to { opacity:1; transform:none; } }
+    @keyframes fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+    @keyframes breathe { 50% { transform:translateY(-7px); box-shadow:0 0 70px #b8ee7a62; } }
+    @keyframes line-in { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+    @media (max-width:380px) { .scene { padding-right:22px; padding-left:22px; }.mock { margin-top:21px; padding:11px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="reel" aria-label="Animated UPLIX OS social storyboard">
+    <div class="noise" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">U</span> UPLIX OS</span><span>Personal OS</span></header>
+    <section class="scene active" data-duration="4600" aria-label="UPLIX OS: your growth, one day at a time">
+      <p class="eyebrow">Make room for your growth</p><h1>Your life,<br>in one place<span class="lime-dot">.</span></h1><p class="copy">A personal operating system for the things that matter: your goals, habits, money and people.</p><div class="hero-orbit" aria-hidden="true"></div><div class="hero-core" aria-hidden="true">U</div>
+    </section>
+    <section class="scene" data-duration="5200" aria-label="Choose your focus for today">
+      <p class="eyebrow">Start with today</p><h2>Know what matters now.</h2><p class="copy">Pick your priorities, see the next actions, and keep moving one day at a time.</p>
+      <div class="mock"><div class="mock-top"><span class="mock-brand"><i class="mini-mark">U</i> UPLIX</span><span class="mock-date">YOUR DAILY LOOP</span></div><h3 class="mock-title">Today<span class="lime-dot">.</span></h3><p class="mock-caption">Your growth, one day at a time.</p><div class="task-row"><i class="check done">✓</i><span class="row-copy"><strong>Finish the portfolio draft</strong><small>Career · Today</small></span><span class="tag">Pinned</span></div><div class="task-row"><i class="check"></i><span class="row-copy"><strong>Read a few pages</strong><small>Spiritual · Today</small></span></div><div class="task-row"><i class="check"></i><span class="row-copy"><strong>Reach out to a friend</strong><small>Social · Today</small></span></div><div class="bottom-tabs"><span class="current"><b>▦</b>Today</span><span><b>◎</b>Goals</span><span><b>＋</b>Add</span><span><b>▤</b>Review</span><span><b>•••</b>More</span></div></div>
+    </section>
+    <section class="scene" data-duration="5200" aria-label="Connect goals to smaller actions across life areas">
+      <p class="eyebrow">Build toward what you want</p><h2>Big goals.<br>Clear next steps.</h2><p class="copy">Connect everyday actions to the bigger picture across every part of your life.</p>
+      <div class="mock"><div class="mock-top"><span class="mock-brand"><i class="mini-mark">U</i> UPLIX</span><span class="mock-date">YOUR MAP</span></div><h3 class="mock-title">Goals<span class="lime-dot">.</span></h3><div class="goal-row"><i class="area"></i><span class="row-copy"><strong>Grow my creative career</strong><small>Career · 3 next actions<div class="bar"><i style="width:62%"></i></div></small></span></div><div class="goal-row"><i class="area purple"></i><span class="row-copy"><strong>Stay rooted in faith</strong><small>Spiritual · Weekly rhythm<div class="bar"><i style="width:44%"></i></div></small></span></div><div class="goal-row"><i class="area green"></i><span class="row-copy"><strong>Build a savings cushion</strong><small>Finance · Monthly progress<div class="bar"><i style="width:36%"></i></div></small></span></div><div class="goal-row"><i class="area amber"></i><span class="row-copy"><strong>Show up for my people</strong><small>Social · Keep in touch<div class="bar"><i style="width:73%"></i></div></small></span></div></div>
+    </section>
+    <section class="scene" data-duration="5200" aria-label="Track your money and see monthly activity">
+      <p class="eyebrow">Make money easier to follow</p><h2>See the whole picture.</h2><p class="copy">Track what comes in, what goes out, and how your accounts change over time.</p>
+      <div class="mock"><div class="mock-top"><span class="mock-brand"><i class="mini-mark">U</i> UPLIX</span><span class="mock-date">FINANCE · THIS MONTH</span></div><div class="money-hero"><div><small>Monthly overview</small><strong>₦•••,•••</strong></div><b>Income · Expenses · Savings</b></div><div class="money-row"><i class="area green"></i><span class="row-copy"><strong>Salary</strong><small>Income · Main account</small></span><strong class="positive">+ ₦•••</strong></div><div class="money-row"><i class="area amber"></i><span class="row-copy"><strong>Giving</strong><small>Expense · Everyday account</small></span><strong class="negative">− ₦•••</strong></div><div class="money-row"><i class="area"></i><span class="row-copy"><strong>Move to savings</strong><small>Transfer · Savings account</small></span><strong>₦•••</strong></div></div>
+    </section>
+    <section class="scene" data-duration="5200" aria-label="Keep habits, relationships, reading and settings within reach">
+      <p class="eyebrow">All your tools, close by</p><h2>Keep the rest in reach.</h2><p class="copy">Habits, people, reading, wins and more—easy to find whenever you need them.</p>
+      <div class="mock"><div class="mock-top"><span class="mock-brand"><i class="mini-mark">U</i> UPLIX</span><span class="mock-date">MORE TOOLS</span></div><h3 class="mock-title">More<span class="lime-dot">.</span></h3><div class="tool-grid"><div class="tool-row"><i class="tool-icon">▦</i>Dashboard</div><div class="tool-row"><i class="tool-icon">▤</i>Planner</div><div class="tool-row"><i class="tool-icon">✧</i>Habits</div><div class="tool-row"><i class="tool-icon">✦</i>Wins</div><div class="tool-row"><i class="tool-icon">♡</i>People</div><div class="tool-row"><i class="tool-icon">₦</i>Finance</div><div class="tool-row"><i class="tool-icon">▣</i>Books</div><div class="tool-row"><i class="tool-icon">⚙</i>Settings</div></div><div class="bottom-tabs"><span><b>▦</b>Today</span><span><b>◎</b>Goals</span><span><b>＋</b>Add</span><span><b>▤</b>Review</span><span class="current"><b>•••</b>More</span></div></div>
+    </section>
+    <section class="scene" data-duration="4900" aria-label="Review, reset and keep growing with UPLIX OS">
+      <span class="close-mark" aria-hidden="true">U</span><p class="eyebrow">Pause. Notice. Reset.</p><h1>Keep showing up<span class="lime-dot">.</span></h1><p class="copy">A calmer way to move forward—one day, one choice, one win at a time.</p><div class="review-card"><small>YOUR WEEKLY REVIEW</small><strong>What moved you forward?</strong><p>Notice what worked. Choose what comes next.</p></div><div class="close-line"></div>
+    </section>
+    <div class="controls"><button id="play" type="button" aria-label="Pause animation">Pause</button><button id="restart" type="button" aria-label="Restart animation">↺</button></div>
+    <footer class="footer"><div class="progress" aria-hidden="true"><i id="progress"></i></div><span id="counter" class="play-state">01 / 06</span></footer>
+  </main>
+  <script>
+    const scenes = Array.from(document.querySelectorAll(".scene"));
+    const progress = document.getElementById("progress");
+    const counter = document.getElementById("counter");
+    const playButton = document.getElementById("play");
+    const restartButton = document.getElementById("restart");
+    let activeIndex = 0;
+    let timer = 0;
+    let startedAt = 0;
+    let elapsedBeforePause = 0;
+    let paused = false;
+    const duration = (index) => Number(scenes[index].dataset.duration);
+    const totalDuration = scenes.reduce((sum, scene) => sum + Number(scene.dataset.duration), 0);
+    function elapsedAt(index) {
+      return scenes.slice(0,index).reduce((sum, scene) => sum + Number(scene.dataset.duration),0);
+    }
+    function showScene(index) {
+      scenes.forEach((scene, sceneIndex) => scene.classList.toggle("active", sceneIndex === index));
+      activeIndex = index;
+      counter.textContent = `${String(index + 1).padStart(2,"0")} / ${String(scenes.length).padStart(2,"0")}`;
+      progress.style.transition = "none";
+      progress.style.width = `${(elapsedAt(index) / totalDuration) * 100}%`;
+    }
+    function scheduleNext() {
+      clearTimeout(timer);
+      startedAt = Date.now();
+      const remaining = Math.max(0, duration(activeIndex) - elapsedBeforePause);
+      const endOfScene = elapsedAt(activeIndex) + duration(activeIndex);
+      progress.style.transition = `width ${remaining}ms linear`;
+      window.requestAnimationFrame(() => { progress.style.width = `${(endOfScene / totalDuration) * 100}%`; });
+      timer = window.setTimeout(() => {
+        const next = (activeIndex + 1) % scenes.length;
+        showScene(next);
+        scheduleNext();
+      }, Math.max(0, duration(activeIndex) - elapsedBeforePause));
+      elapsedBeforePause = 0;
+    }
+    playButton.addEventListener("click", () => {
+      paused = !paused;
+      playButton.textContent = paused ? "Play" : "Pause";
+      playButton.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+      if (paused) {
+        clearTimeout(timer); elapsedBeforePause += Date.now() - startedAt;
+        const currentWidth = getComputedStyle(progress).width;
+        progress.style.transition = "none"; progress.style.width = currentWidth;
+      }
+      else scheduleNext();
+    });
+    restartButton.addEventListener("click", () => {
+      clearTimeout(timer); paused = false; elapsedBeforePause = 0;
+      playButton.textContent = "Pause"; playButton.setAttribute("aria-label","Pause animation");
+      showScene(0); scheduleNext();
+    });
+    scheduleNext();
+  </script>
+</body>
+</html>
