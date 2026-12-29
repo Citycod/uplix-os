@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentWorkspace } from "./queries";
 import {
   forgotPasswordSchema,
@@ -119,12 +118,8 @@ export async function deleteOwnAccount(input: { confirmationEmail: string }): Pr
   if (workspaceError || ownedWorkspace?.owner_id !== user.id) {
     return invalid("Only the workspace owner can delete this account.");
   }
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceRoleKey) return invalid("Account deletion is not configured on the server.");
-  const admin = createSupabaseClient<Database>(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-  });
+  let admin: ReturnType<typeof createAdminClient>;
+  try { admin = createAdminClient(); } catch { return invalid("Account deletion is not configured on the server."); }
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) return invalid("Account deletion failed. Your data was not removed.");
   try { await client.auth.signOut(); } catch { /* The auth user is already deleted. */ }
