@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { sections, type Section } from "@/lib/navigation";
+import { secondaryNav, sections, type Section } from "@/lib/navigation";
 import { getCurrentLifeAreas } from "@/features/identity/queries";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +32,10 @@ export default async function SectionPage({ params }: Props) {
           <h1>{item.title}<span className="accent-period">.</span></h1>
           <p className="page-subtitle">{item.description}</p>
         </div>
-        <span className="page-chip">Coming soon</span>
+        {section !== "more" && <span className="page-chip">Coming soon</span>}
       </div>
 
-      <section className="welcome-panel" aria-labelledby="welcome-title">
+      {section !== "more" && <section className="welcome-panel" aria-labelledby="welcome-title">
         <div className="panel-glow" aria-hidden="true" />
         <div className="welcome-copy">
           <span className="panel-kicker"><span className="status-dot" /> UPLIX OS</span>
@@ -43,7 +43,7 @@ export default async function SectionPage({ params }: Props) {
           <p>Your personal growth tools will arrive here as they are ready.</p>
         </div>
         <div className="orbit-art" aria-hidden="true"><span className="orbit orbit-one" /><span className="orbit orbit-two" /><span className="orbit orbit-three" /><span className="orbit-core">U</span></div>
-      </section>
+      </section>}
 
       {today && <>
         <div className="area-intro"><div><p className="overline">THE FOUR PILLARS</p><h2>Every part of you matters.</h2></div><p>One place to keep the whole picture in view.</p></div>
@@ -53,7 +53,12 @@ export default async function SectionPage({ params }: Props) {
               {today.areas.map((area) => <div className={`area-card ${area.key}`} key={area.id}><span className="area-icon" aria-hidden="true">{area.key === "career" ? "↗" : area.key === "spiritual" ? "✦" : area.key === "finance" ? "₦" : "♡"}</span><strong>{area.name}</strong><span>{area.is_private ? "Private area" : "Your growth area"}</span></div>)}
             </div>}
       </>}
-      {section === "more" && <div className="list-state more-links"><h2>Workspace tools</h2><Link href="/app/settings">Open settings</Link></div>}
+      {section === "more" && <section className="more-links" aria-labelledby="more-links-title">
+        <div className="more-links-heading"><p className="overline">EXPLORE YOUR WORKSPACE</p><h2 id="more-links-title">More tools</h2><p>Everything else in UPLIX OS, gathered in one place.</p></div>
+        <nav aria-label="More workspace sections">
+          {secondaryNav.map((item) => <Link href={`/app/${item}`} key={item}><span>{sections[item].title}</span><span aria-hidden="true">→</span></Link>)}
+        </nav>
+      </section>}
     </div>
   );
 }
